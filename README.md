@@ -3,7 +3,7 @@
 Página estática (sin build) publicada con GitHub Pages: desarrollo de apps y soluciones a medida.
 
 - `index.html`: portada general (proyectos, servicios, cómo trabajo, contacto).
-- `app-casa.html`, `alterna.html`, `turnos.html`, `asistente-ia.html`, `stock.html` y `bot-whatsapp.html`: detalle de cada proyecto.
+- `app-casa.html`, `alterna.html`, `rutanexo.html`, `turnos.html`, `asistente-ia.html`, `stock.html` y `bot-whatsapp.html`: detalle de cada proyecto.
 - `demos/turnos/`, `demos/asistente/`, `demos/stock/` y `demos/whatsapp/`: demos que se pueden probar en el navegador, sin servidor (los datos quedan en localStorage).
 - `styles.css`: estilos compartidos.
 - `motion.js`: animaciones (entradas al hacer scroll, título por palabras, barra de progreso, teléfonos que siguen al mouse). Si el sistema pide menos movimiento, no anima nada.
