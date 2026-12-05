@@ -385,6 +385,9 @@
 .media-phones .device-phone { width: min(40%, 180px); flex: none; }
 .media-phones .device-phone:nth-child(2) { margin-top: 36px; }
 .media-browser .device-browser { width: 100%; }
+.media-rutanexo { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; text-align: center; }
+.media-rutanexo strong { font: 700 clamp(1.75rem, 3vw, 2.5rem)/1.05 var(--display); }
+.media-rutanexo span { max-width: 28ch; color: var(--muted); font-size: 0.9375rem; }
 .project-body { padding: 22px 24px 26px; }
 .project:hover .project-media { background: var(--line); }
 
