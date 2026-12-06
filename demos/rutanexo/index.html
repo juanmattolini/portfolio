@@ -312,7 +312,6 @@
     var vehicleFilter = document.getElementById('vehicle-filter');
     var statusFilter = document.getElementById('status-filter');
     var online = true;
-    var queuedRecord = null;
 
     function safeText(value) {
       return String(value).replace(/[&<>"']/g, function (char) {
@@ -359,7 +358,7 @@
         queue.classList.remove('visible');
       } else {
         pendingCount += 1;
-        queuedRecord = {
+        var queuedRecord = {
           reference: 'Pendiente ' + String(pendingCount).padStart(2, '0'),
           trip: 'RN-048', vehicle: 'Unidad 04', time: currentTime,
           location: 'Ubicación de ejemplo', status: 'pending'
@@ -425,11 +424,15 @@
 
     document.getElementById('sync-form').addEventListener('submit', function (event) {
       event.preventDefault();
-      if (queuedRecord && queuedRecord.status === 'pending') {
-        queuedRecord.status = 'synced';
-        message.textContent = 'Sincronización de ejemplo completada; el documento no se conserva.';
+      var pendingRecords = demoRecords.filter(function (record) {
+        return record.status === 'pending';
+      });
+      pendingRecords.forEach(function (record) {
+        record.status = 'synced';
+      });
+      if (pendingRecords.length > 0) {
+        message.textContent = pendingRecords.length + ' registro(s) de ejemplo sincronizados; el documento no se conserva.';
       }
-      queuedRecord = null;
       syncDialog.close();
       document.getElementById('sync-document').value = '00.000.000';
       queue.classList.remove('visible');
