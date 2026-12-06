@@ -345,6 +345,16 @@
 .top { align-items: center; }
 .private-note { color: var(--muted); margin: 0; font-size: 0.9375rem; }
 .case-foot-gap { margin-top: clamp(40px, 6vw, 64px); }
+.rutanexo-demo-shots { margin-top: clamp(56px, 8vw, 96px); }
+.rutanexo-demo-shots > p { max-width: 65ch; color: var(--muted); }
+.rutanexo-shot-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(18px, 3vw, 32px); align-items: start; }
+.rutanexo-shot-grid figure { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
+.rutanexo-shot-grid img { display: block; width: 100%; height: auto; }
+.rutanexo-shot-grid figcaption { padding: 12px 14px; color: var(--muted); font-size: .875rem; }
+@media (max-width: 720px) {
+  .rutanexo-shot-grid { grid-template-columns: 1fr; }
+  .rutanexo-shot-grid figure:first-child { max-width: 420px; margin: 0 auto; }
+}
 
 /* Entrada de la portada: los dos teléfonos suben juntos y el de atrás se abre en abanico. */
 @keyframes frente-entra {
@@ -385,9 +395,7 @@
 .media-phones .device-phone { width: min(40%, 180px); flex: none; }
 .media-phones .device-phone:nth-child(2) { margin-top: 36px; }
 .media-browser .device-browser { width: 100%; }
-.media-rutanexo { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; text-align: center; }
-.media-rutanexo strong { font: 700 clamp(1.75rem, 3vw, 2.5rem)/1.05 var(--display); }
-.media-rutanexo span { max-width: 28ch; color: var(--muted); font-size: 0.9375rem; }
+.media-rutanexo img { display: block; width: 100%; height: 100%; border-radius: 12px 12px 0 0; object-fit: cover; object-position: top center; }
 .project-body { padding: 22px 24px 26px; }
 .project:hover .project-media { background: var(--line); }
 
