@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RutaNexo, Juan Mattolini</title>
-<meta name="description" content="Caso de desarrollo: RutaNexo, control de pasajeros con registro móvil de abordajes, sincronización sin conexión y revisión administrativa.">
+<meta name="description" content="Caso de desarrollo: RutaNexo, control de pasajeros con una demo web interactiva de registro móvil y revisión administrativa.">
 <meta property="og:title" content="RutaNexo, caso de desarrollo">
 <meta property="og:description" content="Registro de pasajeros desde el celular y revisión administrativa con controles para proteger el DNI.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,8 +28,9 @@
       <div class="case-intro">
         <div>
           <h1 class="case-title" id="rutanexo-titulo">RutaNexo</h1>
-          <p class="lead">Un sistema de control de pasajeros para registrar abordajes durante un viaje y revisar los datos desde un panel administrativo. La app móvil funciona sin conexión y protege el DNI durante el almacenamiento y la sincronización.</p>
+          <p class="lead">Un sistema de control de pasajeros para registrar abordajes durante un viaje y revisar los datos desde un panel administrativo. Explorá una simulación interactiva de la captura móvil y la revisión.</p>
           <p class="links">
+            <a class="btn" href="demos/rutanexo/">Probar la demo</a>
             <a class="btn" href="https://github.com/juanmattolini/trucktrack" target="_blank" rel="noopener noreferrer">Ver el repositorio</a>
           </p>
         </div>
@@ -39,9 +40,26 @@
           <div><dt>API</dt><dd>Spring Boot y Java; DNI cifrado con AES-GCM y deduplicación mediante HMAC</dd></div>
           <div><dt>Datos</dt><dd>PostgreSQL</dd></div>
           <div><dt>Panel</dt><dd>Angular para revisar, filtrar y exportar registros</dd></div>
-          <div><dt>Disponibilidad</dt><dd>No hay una demo desplegada verificada; el servicio requiere configurar la clave de cifrado.</dd></div>
+          <div><dt>Demo web</dt><dd>Simulación con datos ficticios; no conecta a la app productiva ni a su API.</dd></div>
+          <div><dt>App productiva</dt><dd>Sin URL pública verificada; el servicio requiere claves externas de cifrado y huella digital.</dd></div>
         </dl>
       </div>
+
+      <section class="rutanexo-demo-shots" aria-labelledby="demo-capturas">
+        <h2 class="case-h" id="demo-capturas">La demo por dentro</h2>
+        <p>Vistas reales de la simulación web, con información ficticia. No son capturas de la app productiva.</p>
+        <div class="rutanexo-shot-grid">
+          <figure>
+            <img src="capturas/rutanexo-demo-registro.png" alt="Vista móvil de la demo RutaNexo con el viaje de ejemplo, su ubicación ficticia y las opciones de lectura simulada y carga manual." width="1440" height="1600" loading="lazy">
+            <figcaption>Registro móvil · Captura simulada con datos de ejemplo</figcaption>
+          </figure>
+          <figure>
+            <img src="capturas/rutanexo-demo-panel.png" alt="Panel administrativo de la demo RutaNexo con registros de muestra, filtros por vehículo y estado, y exportación CSV." width="1440" height="1600" loading="lazy">
+            <figcaption>Panel administrativo · Revisión y filtros de registros ficticios</figcaption>
+          </figure>
+        </div>
+        <p class="links"><a class="link" href="demos/rutanexo/">Probar la demo interactiva</a></p>
+      </section>
 
       <h2 class="case-h">Qué hace, sección por sección</h2>
       <div class="features">
@@ -105,7 +123,7 @@
         </div>
         <div>
           <h3>Configuración necesaria para ejecutar la API</h3>
-          <p>El servicio depende de una clave de cifrado configurada externamente. No se afirma que haya una instancia desplegada ni una demo pública disponible.</p>
+          <p>El servicio productivo depende de claves configuradas externamente. Esta simulación web no se conecta a ese servicio ni reemplaza la app real.</p>
         </div>
       </div>
 

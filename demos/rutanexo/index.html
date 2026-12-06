@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RutaNexo · Demo interactiva</title>
+<meta name="description" content="Demo de portfolio de RutaNexo con datos ficticios: captura móvil de abordajes y revisión administrativa.">
+<meta name="theme-color" content="#F1F4F2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #F1F4F2;
+    --surface: #FFFFFF;
+    --ink: #17241E;
+    --muted: #64736B;
+    --line: #D9E1DC;
+    --accent: #17684F;
+    --accent-soft: #E1F1E9;
+    --amber: #8A5A10;
+    --amber-soft: #FFF1D6;
+    --display: "Bricolage Grotesque", system-ui, sans-serif;
+    --body: "Instrument Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 400 1rem/1.5 var(--body); }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid #428B70; outline-offset: 3px; }
+  .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+  .top { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 700; }
+  .mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--accent); color: white; font: 800 1rem var(--display); }
+  .brand small { display: block; color: var(--muted); font-size: .75rem; font-weight: 500; }
+  .back { color: var(--muted); font-size: .9rem; font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .intro { padding: clamp(30px, 6vw, 64px) 0 30px; }
+  .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1 { max-width: 760px; margin-bottom: 12px; font: 750 clamp(2.4rem, 6vw, 4.7rem)/.98 var(--display); letter-spacing: -.045em; }
+  .intro-copy { max-width: 680px; color: var(--muted); font-size: 1.08rem; }
+  .notice { display: flex; align-items: flex-start; gap: 11px; margin: 22px 0 0; padding: 14px 16px; border: 1px solid #E8CF9E; border-radius: 14px; background: var(--amber-soft); color: #674510; font-size: .9rem; }
+  .notice b { display: block; margin-bottom: 2px; }
+  .notice p { margin: 0; }
+  .notice-icon { flex: none; display: grid; width: 23px; height: 23px; place-items: center; border: 1px solid currentColor; border-radius: 50%; font-weight: 700; }
+  .demo { padding-bottom: 72px; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+  .view-tabs { display: flex; gap: 6px; padding: 5px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .view-tabs button { border: 0; border-radius: 10px; padding: 10px 15px; background: transparent; color: var(--muted); font-weight: 700; }
+  .view-tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .connection { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 99px; padding: 8px 12px; background: var(--surface); color: var(--ink); font-size: .85rem; font-weight: 600; }
+  .connection i { width: 8px; height: 8px; border-radius: 50%; background: #23845E; }
+  .connection[aria-pressed="true"] i { background: #CA7A14; }
+  .demo-frame { min-height: 540px; overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: 0 20px 60px #20352A12; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .capture-view { padding: clamp(20px, 5vw, 52px); }
+  .capture-layout { display: grid; grid-template-columns: minmax(270px, 390px) minmax(260px, 1fr); align-items: center; justify-content: center; gap: clamp(28px, 7vw, 82px); max-width: 850px; margin: 0 auto; }
+  .phone { width: min(100%, 360px); min-height: 475px; justify-self: center; overflow: hidden; border: 8px solid #18251E; border-radius: 34px; background: #F7F9F7; box-shadow: 0 22px 44px #18332620; }
+  .phone-top { display: flex; align-items: center; gap: 10px; padding: 17px 18px 12px; border-bottom: 1px solid var(--line); background: white; }
+  .phone-logo { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 11px; background: var(--accent); color: white; font: 800 .95rem var(--display); }
+  .phone-top b { display: block; font-size: .94rem; }
+  .phone-top small { color: var(--muted); font-size: .75rem; }
+  .phone-body { padding: 18px; }
+  .route-label { margin: 0 0 6px; color: var(--muted); font-size: .73rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .phone h2 { margin: 0 0 4px; font: 700 1.55rem/1.05 var(--display); letter-spacing: -.02em; }
+  .trip-meta { margin: 0 0 18px; color: var(--muted); font-size: .86rem; }
+  .trip-card { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: white; }
+  .trip-card span { display: block; margin-bottom: 2px; color: var(--muted); font-size: .7rem; }
+  .trip-card b { font-size: .8rem; }
+  .capture-label { margin: 0 0 8px; font-size: .86rem; font-weight: 700; }
+  .action { width: 100%; min-height: 46px; border: 0; border-radius: 12px; padding: 11px 14px; background: var(--accent); color: white; font-weight: 700; }
+  .action:hover { background: #10563F; }
+  .action.secondary { border: 1px solid var(--line); background: white; color: var(--ink); }
+  .action.secondary:hover { border-color: #9AB0A3; background: #F6F9F7; }
+  .capture-actions { display: grid; gap: 9px; }
+  .phone-foot { margin: 14px 0 0; color: var(--muted); font-size: .74rem; text-align: center; }
+  .capture-story h2, .admin-head h2 { margin-bottom: 8px; font: 700 clamp(1.7rem, 3vw, 2.45rem)/1.05 var(--display); letter-spacing: -.025em; }
+  .capture-story > p, .admin-head > p { color: var(--muted); }
+  .flow { display: grid; gap: 10px; margin: 22px 0; padding: 0; list-style: none; }
+  .flow li { display: flex; align-items: flex-start; gap: 12px; padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: #FBFCFB; }
+  .step-no { flex: none; display: grid; width: 26px; height: 26px; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: .78rem; font-weight: 700; }
+  .flow b { display: block; margin: 0 0 2px; font-size: .9rem; }
+  .flow span:last-child { color: var(--muted); font-size: .82rem; }
+  .queue { display: none; margin-top: 14px; padding: 13px; border: 1px solid #E8CF9E; border-radius: 13px; background: var(--amber-soft); color: #674510; font-size: .83rem; }
+  .queue.visible { display: block; }
+  .queue p { margin: 0 0 8px; }
+  .queue button { border: 1px solid #C79648; border-radius: 9px; padding: 8px 10px; background: white; color: #674510; font-weight: 700; }
+  .message { min-height: 24px; margin: 12px 0 0; color: var(--accent); font-size: .82rem; font-weight: 600; }
+  .admin-view { padding: clamp(20px, 4vw, 44px); }
+  .admin-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+  .admin-head h2 { margin-bottom: 6px; }
+  .admin-head > div > p { margin-bottom: 0; }
+  .admin-label { color: var(--accent); font-size: .74rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .export { flex: none; border: 1px solid var(--line); border-radius: 11px; padding: 10px 13px; background: var(--surface); color: var(--ink); font-weight: 700; }
+  .export:hover { border-color: var(--accent); color: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+  .stat { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #FBFCFB; }
+  .stat b { display: block; font: 700 1.75rem/1 var(--display); }
+  .stat span { color: var(--muted); font-size: .78rem; }
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .filters label { margin-right: 4px; color: var(--muted); font-size: .82rem; font-weight: 600; }
+  .filters select { min-height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 7px 30px 7px 10px; background: white; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+  table { width: 100%; min-width: 700px; border-collapse: collapse; text-align: left; }
+  th, td { padding: 13px 15px; border-bottom: 1px solid var(--line); font-size: .84rem; }
+  th { background: #F5F8F6; color: var(--muted); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td time { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .pill { display: inline-flex; align-items: center; border-radius: 99px; padding: 4px 9px; background: var(--accent-soft); color: var(--accent); font-size: .72rem; font-weight: 700; white-space: nowrap; }
+  .pill.pending { background: var(--amber-soft); color: var(--amber); }
+  .empty { padding: 24px; color: var(--muted); text-align: center; }
+  .demo-footer { padding: 18px 0 28px; color: var(--muted); font-size: .8rem; text-align: center; }
+  dialog { width: min(430px, calc(100% - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 18px; color: var(--ink); box-shadow: 0 24px 80px #10221940; }
+  dialog::backdrop { background: #14251DB8; }
+  .dialog-inner { padding: 22px; }
+  .dialog-inner h2 { margin: 0 0 7px; font: 700 1.55rem/1.1 var(--display); }
+  .dialog-inner > p { color: var(--muted); font-size: .88rem; }
+  .field { display: grid; gap: 5px; margin: 14px 0; }
+  .field span { font-size: .8rem; font-weight: 700; }
+  .field input { min-height: 44px; width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: white; }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+  .dialog-actions button { min-height: 42px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 13px; background: white; font-weight: 700; }
+  .dialog-actions .save { border-color: var(--accent); background: var(--accent); color: white; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  @media (max-width: 760px) {
+    .wrap { width: min(100% - 28px, 560px); }
+    .top { min-height: 66px; }
+    .capture-layout { grid-template-columns: 1fr; }
+    .capture-story { max-width: 480px; margin: 0 auto; }
+    .phone { width: min(100%, 360px); }
+    .demo-frame { min-height: 0; }
+    .admin-head { align-items: flex-start; flex-direction: column; }
+    .stats { gap: 7px; }
+    .stat { padding: 12px 10px; }
+    .stat b { font-size: 1.45rem; }
+    .stat span { font-size: .7rem; }
+  }
+  @media (max-width: 420px) {
+    .back { font-size: .8rem; }
+    .toolbar { align-items: stretch; }
+    .view-tabs { flex: 1; }
+    .view-tabs button { flex: 1; padding-inline: 8px; font-size: .84rem; }
+    .connection { justify-content: center; }
+    .capture-view, .admin-view { padding: 16px; }
+    .phone { border-width: 6px; border-radius: 28px; }
+    .stats { grid-template-columns: 1fr; }
+    .stat { display: flex; align-items: baseline; justify-content: space-between; }
+  }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <a class="brand" href="../../rutanexo.html" aria-label="Volver a la ficha de RutaNexo">
+    <span class="mark" aria-hidden="true">RN</span>
+    <span>RutaNexo<small>Demo de portfolio</small></span>
+  </a>
+  <a class="back" href="../../rutanexo.html">← Volver al proyecto</a>
+</header>
+
+<main class="wrap">
+  <section class="intro" aria-labelledby="page-title">
+    <p class="eyebrow">Demo interactiva · Datos ficticios</p>
+    <h1 id="page-title">Un viaje, dos herramientas.</h1>
+    <p class="intro-copy">Explorá cómo se registra un abordaje desde el celular y cómo lo revisa el equipo desde el panel.</p>
+    <aside class="notice" aria-label="Aviso sobre la demo">
+      <span class="notice-icon" aria-hidden="true">i</span>
+      <p><b>Simulación de portfolio, no es la app productiva.</b>No usa cámara, GPS ni API; los datos solo viven en memoria y se reinician al recargar. No ingreses DNI ni datos reales; los ejemplos son ficticios.</p>
+    </aside>
+  </section>
+
+  <section class="demo" aria-label="Demo de RutaNexo">
+    <div class="toolbar">
+      <div class="view-tabs" role="group" aria-label="Elegir una vista">
+        <button type="button" data-view="capture" aria-pressed="true">Registro móvil</button>
+        <button type="button" data-view="admin" aria-pressed="false">Panel admin</button>
+      </div>
+      <button class="connection" id="connection" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Con conexión</span> · Simular modo</button>
+    </div>
+
+    <div class="demo-frame">
+      <section class="view active capture-view" id="capture-view" aria-labelledby="capture-heading">
+        <div class="capture-layout">
+          <div class="phone" aria-label="Vista simulada de la app móvil">
+            <header class="phone-top">
+              <span class="phone-logo" aria-hidden="true">RN</span>
+              <span><b>RutaNexo</b><small>Registro de abordajes</small></span>
+            </header>
+            <div class="phone-body">
+              <p class="route-label">Viaje en curso · Ejemplo</p>
+              <h2>Ruta 18</h2>
+              <p class="trip-meta">Unidad 04 · Turno tarde · Destino Centro</p>
+              <div class="trip-card">
+                <div><span>Viaje</span><b>RN-048</b></div>
+                <div><span>Ubicación</span><b>Punto de ejemplo</b></div>
+                <div><span>Sector</span><b>Andén A</b></div>
+                <div><span>Hora local</span><b id="local-time">12:45</b></div>
+              </div>
+              <p class="capture-label">Registrar un pasajero</p>
+              <div class="capture-actions">
+                <button class="action" id="scan-sample" type="button">Simular lectura de ejemplo</button>
+                <button class="action secondary" id="manual-entry" type="button">Cargar manualmente</button>
+              </div>
+              <p class="phone-foot">El escaneo y la ubicación se representan con datos de ejemplo.</p>
+              <div class="queue" id="queue" role="status" aria-live="polite">
+                <p id="queue-message"></p>
+                <button id="sync-sample" type="button">Simular sincronización</button>
+              </div>
+              <p class="message" id="capture-message" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+          <div class="capture-story">
+            <p class="eyebrow">En el viaje</p>
+            <h2 id="capture-heading">Registrar sin frenar el recorrido.</h2>
+            <p>La app real permite escanear un documento o cargarlo manualmente. El abordaje queda relacionado con el viaje, la hora y la ubicación.</p>
+            <ol class="flow">
+              <li><span class="step-no">1</span><span><b>Elegí cómo capturar</b><span>El botón de lectura simula el escaneo; la carga manual abre un formulario de demostración.</span></span></li>
+              <li><span class="step-no">2</span><span><b>Registrá el abordaje</b><span>La muestra agrega hora, ubicación de ejemplo y viaje a la lista temporal.</span></span></li>
+              <li><span class="step-no">3</span><span><b>Probá el modo sin conexión</b><span>La cola de ejemplo no guarda el DNI; al sincronizar se vuelve a ingresar un dato de prueba.</span></span></li>
+            </ol>
+            <p class="phone-foot" style="text-align:left">La demo no almacena datos en el dispositivo ni se conecta a servicios reales.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="view admin-view" id="admin-view" aria-labelledby="admin-title" aria-hidden="true">
+        <div class="admin-head">
+          <div>
+            <p class="admin-label">Panel de operaciones · Ejemplo</p>
+            <h2 id="admin-title">Revisión de abordajes</h2>
+            <p>Filtrá los eventos de muestra y exportá una planilla sin documentos reales.</p>
+          </div>
+          <button class="export" id="export" type="button">Exportar CSV</button>
+        </div>
+        <div class="stats" aria-label="Resumen de registros">
+          <div class="stat"><b id="total-count">4</b><span>Registros visibles</span></div>
+          <div class="stat"><b id="synced-count">3</b><span>Sincronizados</span></div>
+          <div class="stat"><b id="pending-count">1</b><span>Pendientes</span></div>
+        </div>
+        <div class="filters">
+          <label for="vehicle-filter">Vehículo</label>
+          <select id="vehicle-filter">
+            <option value="all">Todos</option>
+            <option value="Unidad 04">Unidad 04</option>
+            <option value="Unidad 07">Unidad 07</option>
+          </select>
+          <label for="status-filter">Estado</label>
+          <select id="status-filter">
+            <option value="all">Todos</option>
+            <option value="synced">Sincronizado</option>
+            <option value="pending">Pendiente</option>
+          </select>
+          <span class="sr-only" id="filter-status" role="status" aria-live="polite"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Referencia</th><th>Viaje / unidad</th><th>Hora</th><th>Ubicación</th><th>Estado</th></tr></thead>
+            <tbody id="records"></tbody>
+          </table>
+          <p class="empty" id="empty" hidden>No hay registros para esos filtros.</p>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="demo-footer wrap">Demo de portfolio con datos ficticios · No conecta a la app productiva ni a su API.</footer>
+
+<dialog id="manual-dialog">
+  <form class="dialog-inner" id="manual-form">
+    <h2>Carga manual de ejemplo</h2>
+    <p>Usá solo estos datos de muestra. La demo no guarda ni envía documentos.</p>
+    <label class="field"><span>Nombre de ejemplo</span><input id="passenger-name" name="name" value="Pasajero de ejemplo" maxlength="60" required></label>
+    <label class="field"><span>Documento ficticio</span><input id="sample-document" name="document" value="00.000.000" inputmode="numeric" autocomplete="off" required></label>
+    <p class="phone-foot" style="text-align:left">Este número de muestra se descarta al registrar. No ingreses tu DNI.</p>
+    <div class="dialog-actions">
+      <button type="button" id="cancel-manual">Cancelar</button>
+      <button class="save" type="submit">Registrar ejemplo</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="sync-dialog">
+  <form class="dialog-inner" id="sync-form">
+    <h2>Volver a ingresar el dato</h2>
+    <p>La cola pendiente no conserva el documento. Para sincronizar este ejemplo, ingresá otra vez el número ficticio que figura abajo.</p>
+    <label class="field"><span>Documento ficticio para la simulación</span><input id="sync-document" value="00.000.000" inputmode="numeric" autocomplete="off" required></label>
+    <div class="dialog-actions">
+      <button type="button" id="cancel-sync">Cancelar</button>
+      <button class="save" type="submit">Confirmar sincronización</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  (function () {
+    var demoRecords = [
+      { reference: 'Ejemplo 01', trip: 'RN-048', vehicle: 'Unidad 04', time: '12:41', location: 'Punto de ejemplo A', status: 'synced' },
+      { reference: 'Ejemplo 02', trip: 'RN-048', vehicle: 'Unidad 04', time: '12:38', location: 'Punto de ejemplo A', status: 'synced' },
+      { reference: 'Ejemplo 03', trip: 'RN-051', vehicle: 'Unidad 07', time: '12:24', location: 'Punto de ejemplo B', status: 'pending' },
+      { reference: 'Ejemplo 04', trip: 'RN-051', vehicle: 'Unidad 07', time: '12:17', location: 'Punto de ejemplo B', status: 'synced' }
+    ];
+    var pendingCount = 0;
+    var connectionButton = document.getElementById('connection');
+    var queue = document.getElementById('queue');
+    var queueMessage = document.getElementById('queue-message');
+    var message = document.getElementById('capture-message');
+    var manualDialog = document.getElementById('manual-dialog');
+    var syncDialog = document.getElementById('sync-dialog');
+    var vehicleFilter = document.getElementById('vehicle-filter');
+    var statusFilter = document.getElementById('status-filter');
+    var online = true;
+    var queuedRecord = null;
+
+    function safeText(value) {
+      return String(value).replace(/[&<>"']/g, function (char) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+      });
+    }
+
+    function timeNow() {
+      return new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+    }
+
+    function visibleRecords() {
+      return demoRecords.filter(function (record) {
+        var matchesVehicle = vehicleFilter.value === 'all' || record.vehicle === vehicleFilter.value;
+        var matchesStatus = statusFilter.value === 'all' || record.status === statusFilter.value;
+        return matchesVehicle && matchesStatus;
+      });
+    }
+
+    function renderRecords() {
+      var filtered = visibleRecords();
+      var rows = filtered.map(function (record) {
+        var pending = record.status === 'pending';
+        return '<tr><td>' + safeText(record.reference) + '</td><td>' + safeText(record.trip) + ' · ' + safeText(record.vehicle) + '</td><td><time>' + safeText(record.time) + '</time></td><td>' + safeText(record.location) + '</td><td><span class="pill' + (pending ? ' pending' : '') + '">' + (pending ? 'Pendiente' : 'Sincronizado') + '</span></td></tr>';
+      }).join('');
+      document.getElementById('records').innerHTML = rows;
+      document.getElementById('empty').hidden = filtered.length !== 0;
+      document.querySelector('.table-wrap').classList.toggle('is-empty', filtered.length === 0);
+      document.getElementById('total-count').textContent = filtered.length;
+      document.getElementById('synced-count').textContent = filtered.filter(function (r) { return r.status === 'synced'; }).length;
+      document.getElementById('pending-count').textContent = filtered.filter(function (r) { return r.status === 'pending'; }).length;
+      document.getElementById('filter-status').textContent = filtered.length + ' registros visibles.';
+    }
+
+    function addBoarding(name) {
+      var currentTime = timeNow();
+      if (online) {
+        demoRecords.unshift({
+          reference: 'Ejemplo ' + String(demoRecords.length + 1).padStart(2, '0'),
+          trip: 'RN-048', vehicle: 'Unidad 04', time: currentTime,
+          location: 'Ubicación de ejemplo', status: 'synced'
+        });
+        message.textContent = name + ' · ejemplo registrado a las ' + currentTime;
+        queue.classList.remove('visible');
+      } else {
+        pendingCount += 1;
+        queuedRecord = {
+          reference: 'Pendiente ' + String(pendingCount).padStart(2, '0'),
+          trip: 'RN-048', vehicle: 'Unidad 04', time: currentTime,
+          location: 'Ubicación de ejemplo', status: 'pending'
+        };
+        demoRecords.unshift(queuedRecord);
+        message.textContent = 'Registro de ejemplo guardado en la cola temporal.';
+        queueMessage.textContent = 'La cola de demostración guarda el viaje, la hora y la ubicación, pero no el documento. Para sincronizar, volvé a ingresarlo.';
+        queue.classList.add('visible');
+      }
+      renderRecords();
+    }
+
+    document.querySelectorAll('[data-view]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var selected = button.dataset.view;
+        document.querySelectorAll('[data-view]').forEach(function (tab) {
+          var active = tab === button;
+          tab.setAttribute('aria-pressed', String(active));
+        });
+        document.getElementById('capture-view').classList.toggle('active', selected === 'capture');
+        document.getElementById('admin-view').classList.toggle('active', selected === 'admin');
+        document.getElementById('capture-view').setAttribute('aria-hidden', String(selected !== 'capture'));
+        document.getElementById('admin-view').setAttribute('aria-hidden', String(selected !== 'admin'));
+      });
+    });
+
+    connectionButton.addEventListener('click', function () {
+      online = !online;
+      connectionButton.setAttribute('aria-pressed', String(!online));
+      connectionButton.querySelector('span').textContent = online ? 'Con conexión' : 'Sin conexión';
+      message.textContent = online ? 'Conexión de ejemplo restablecida.' : 'Modo sin conexión simulado.';
+    });
+
+    document.getElementById('scan-sample').addEventListener('click', function () {
+      addBoarding('Lectura simulada');
+    });
+
+    document.getElementById('manual-entry').addEventListener('click', function () {
+      manualDialog.showModal();
+      document.getElementById('passenger-name').focus();
+    });
+
+    document.getElementById('cancel-manual').addEventListener('click', function () {
+      manualDialog.close();
+    });
+
+    document.getElementById('manual-form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      var name = document.getElementById('passenger-name').value.trim() || 'Pasajero de ejemplo';
+      manualDialog.close();
+      addBoarding(name);
+      document.getElementById('sample-document').value = '00.000.000';
+    });
+
+    document.getElementById('sync-sample').addEventListener('click', function () {
+      syncDialog.showModal();
+      document.getElementById('sync-document').focus();
+    });
+
+    document.getElementById('cancel-sync').addEventListener('click', function () {
+      syncDialog.close();
+    });
+
+    document.getElementById('sync-form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (queuedRecord && queuedRecord.status === 'pending') {
+        queuedRecord.status = 'synced';
+        message.textContent = 'Sincronización de ejemplo completada; el documento no se conserva.';
+      }
+      queuedRecord = null;
+      syncDialog.close();
+      document.getElementById('sync-document').value = '00.000.000';
+      queue.classList.remove('visible');
+      online = true;
+      connectionButton.setAttribute('aria-pressed', 'false');
+      connectionButton.querySelector('span').textContent = 'Con conexión';
+      renderRecords();
+    });
+
+    vehicleFilter.addEventListener('change', renderRecords);
+    statusFilter.addEventListener('change', renderRecords);
+
+    document.getElementById('export').addEventListener('click', function () {
+      var lines = [['Referencia', 'Viaje', 'Vehículo', 'Hora', 'Ubicación', 'Estado']];
+      visibleRecords().forEach(function (record) {
+        lines.push([record.reference, record.trip, record.vehicle, record.time, record.location, record.status === 'pending' ? 'Pendiente' : 'Sincronizado']);
+      });
+      var csv = lines.map(function (line) {
+        return line.map(function (cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(',');
+      }).join('\r\n');
+      var url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = 'rutanexo-registros-de-ejemplo.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+
+    document.getElementById('local-time').textContent = timeNow();
+    renderRecords();
+    if (new URLSearchParams(window.location.search).get('view') === 'admin') {
+      document.querySelector('[data-view="admin"]').click();
+    }
+  }());
+</script>
+</body>
+</html>
