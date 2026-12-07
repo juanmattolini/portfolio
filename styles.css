@@ -92,6 +92,7 @@
     display: grid; grid-template-columns: 1fr auto; align-items: center;
     gap: clamp(32px, 6vw, 96px);
     padding-top: clamp(24px, 6vw, 72px); padding-bottom: clamp(56px, 9vw, 120px);
+    perspective: 1400px;
   }
   .hero h1 {
     font-family: var(--display);
@@ -271,10 +272,15 @@
 
 /* Portada y proyectos */
 .top .home { color: var(--ink); font: 700 1.125rem/1 var(--display); letter-spacing: -0.01em; }
-.phones { position: relative; width: clamp(260px, 32vw, 400px); aspect-ratio: 1 / 1.25; }
-.phones .phone { position: absolute; width: 68%; }
-.phone-back { right: 0; top: 0; transform: rotate(6deg); }
-.phone-front { left: 0; bottom: 0; transform: rotate(-4deg); }
+.phones { position: relative; width: clamp(260px, 32vw, 400px); aspect-ratio: 1 / 1.25; transform-style: preserve-3d; }
+.phones .phone { position: absolute; width: 68%; transform-style: preserve-3d; }
+.phone-back { right: 0; top: 0; transform: translateZ(-24px) rotate(6deg); }
+.phone-front { left: 0; bottom: 0; transform: translateZ(24px) rotate(-4deg); }
+.phones::after {
+  content: ""; position: absolute; left: 17%; bottom: 5%; width: 72%; height: 12%;
+  border-radius: 50%; background: var(--shadow); filter: blur(18px);
+  transform: translateZ(-60px) scaleX(.9); opacity: .48; pointer-events: none;
+}
 .projects { background: var(--surface); padding: clamp(64px, 9vw, 120px) 0; margin-bottom: clamp(48px, 7vw, 88px); }
 .project-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); }
 .project {
@@ -358,13 +364,13 @@
 
 /* Entrada de la portada: los dos teléfonos suben juntos y el de atrás se abre en abanico. */
 @keyframes frente-entra {
-  from { opacity: 0; transform: translateY(48px) rotate(-4deg); }
-  to   { opacity: 1; transform: translateY(0) rotate(-4deg); }
+  from { opacity: 0; transform: translate3d(0, 48px, 24px) rotate(-4deg); }
+  to   { opacity: 1; transform: translateZ(24px) rotate(-4deg); }
 }
 @keyframes atras-abanico {
-  0%   { opacity: 0; transform: translate(-47%, 3%) translateY(48px) rotate(-4deg); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
-  40%  { opacity: 1; transform: translate(-47%, 3%) rotate(-4deg); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  100% { opacity: 1; transform: translate(0, 0) rotate(6deg); }
+  0%   { opacity: 0; transform: translate3d(-47%, 51px, -24px) rotate(-4deg); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  40%  { opacity: 1; transform: translate3d(-47%, 3%, -24px) rotate(-4deg); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  100% { opacity: 1; transform: translateZ(-24px) rotate(6deg); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .phones .phone-front { animation: frente-entra 600ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both; }
@@ -386,17 +392,18 @@
 .device-browser img { vertical-align: top; width: 100%; height: auto; }
 
 /* Tarjetas de proyecto con capturas */
-.project { grid-template-columns: 1fr; gap: 0; padding: 0; overflow: hidden; }
+.project { grid-template-columns: 1fr; gap: 0; padding: 0; overflow: hidden; transform-style: preserve-3d; }
 .project-media {
   height: clamp(240px, 26vw, 330px); overflow: hidden; position: relative;
   background: var(--hover); padding: 28px 28px 0;
+  transform: translateZ(16px); transform-style: preserve-3d;
 }
 .media-phones { display: flex; justify-content: center; gap: 18px; }
-.media-phones .device-phone { width: min(40%, 180px); flex: none; }
+.media-phones .device-phone { width: min(40%, 180px); flex: none; transform: translateZ(14px); }
 .media-phones .device-phone:nth-child(2) { margin-top: 36px; }
-.media-browser .device-browser { width: 100%; }
+.media-browser .device-browser { width: 100%; transform: translateZ(18px); }
 .media-rutanexo img { display: block; width: 100%; height: 100%; border-radius: 12px 12px 0 0; object-fit: cover; object-position: top center; }
-.project-body { padding: 22px 24px 26px; }
+.project-body { padding: 22px 24px 26px; transform: translateZ(8px); }
 .project:hover .project-media { background: var(--line); }
 
 /* Galerías en las páginas de proyecto */
@@ -404,6 +411,15 @@
 
 @media (max-width: 720px) {
   .project-media { height: 260px; padding: 20px 20px 0; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .motion .project:active {
+    transform: translateY(-3px) scale(.995);
+  }
+  .motion .project:active .project-media {
+    background: var(--line);
+  }
 }
 
 /* Capturas que siguen el tema */
@@ -542,6 +558,10 @@
 
 /* Portada: teléfonos que siguen al mouse */
 .motion .phones { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+@media (hover: hover) and (pointer: fine) {
+  .motion .phones .phone-back,
+  .motion .phones .phone-front { transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+}
 
 /* Botones */
 .motion .btn { transition: background 0.2s, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s; }
@@ -551,13 +571,36 @@
 .motion .theme-btn:hover { transform: rotate(-20deg); }
 
 /* Tarjetas de proyecto */
-.motion .project { transition: background 0.3s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s; }
-.motion .project:hover { transform: translateY(-6px); box-shadow: 0 28px 50px -30px var(--shadow); }
+.motion .project {
+  transition: background 0.3s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s;
+  will-change: transform;
+}
+.motion .project:hover,
+.motion .project:focus-visible {
+  transform: perspective(1100px) translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  box-shadow: 0 28px 50px -30px var(--shadow);
+}
 .motion .project-media { transition: background 0.3s; }
-.motion .project-media .device-phone, .motion .project-media .device-browser { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-.motion .project:hover .media-phones .device-phone:first-child { transform: translateY(-10px) rotate(-2deg); }
-.motion .project:hover .media-phones .device-phone:nth-child(2) { transform: translateY(-18px) rotate(2deg); }
-.motion .project:hover .media-browser .device-browser { transform: translateY(-8px) scale(1.02); }
+.motion .project-media .device-phone, .motion .project-media .device-browser {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.motion .project:hover .media-phones .device-phone:first-child,
+.motion .project:focus-visible .media-phones .device-phone:first-child {
+  transform: translate3d(var(--mx-back, 0px), var(--my-back, -10px), 30px) rotate(-2deg);
+}
+.motion .project:hover .media-phones .device-phone:nth-child(2),
+.motion .project:focus-visible .media-phones .device-phone:nth-child(2) {
+  transform: translate3d(var(--mx-front, 0px), var(--my-front, -18px), 38px) rotate(2deg);
+}
+.motion .project:hover .media-browser .device-browser,
+.motion .project:focus-visible .media-browser .device-browser {
+  transform: translate3d(var(--mx, 0px), calc(var(--my, 0px) - 8px), 34px) scale(1.02);
+}
+.motion .project:hover .media-rutanexo img,
+.motion .project:focus-visible .media-rutanexo img {
+  transform: translate3d(var(--mx, 0px), calc(var(--my, 0px) - 6px), 26px) scale(1.025);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
 .motion .more { transition: color 0.2s, text-underline-offset 0.3s; }
 .motion .project:hover .more { text-underline-offset: 7px; }
 
