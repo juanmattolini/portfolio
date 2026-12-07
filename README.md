@@ -7,7 +7,7 @@ Página estática (sin build) publicada con GitHub Pages: desarrollo de apps y s
 - `demos/turnos/`, `demos/asistente/`, `demos/stock/`, `demos/whatsapp/` y `demos/rutanexo/`: demos que se pueden probar en el navegador, sin servidor.
 - `demos/rutanexo/`: simulación de captura móvil y panel administrativo con datos ficticios; no conecta a la app productiva ni almacena documentos.
 - `styles.css`: estilos compartidos.
-- `motion.js`: animaciones (entradas al hacer scroll, título por palabras, barra de progreso, teléfonos que siguen al mouse). Si el sistema pide menos movimiento, no anima nada.
+- `motion.js`: animaciones (entradas al hacer scroll, título por palabras, barra de progreso y profundidad 3D ligera de teléfonos y tarjetas). Si el sistema pide menos movimiento, no anima nada.
 - `logos/`: logos oficiales de las herramientas (Simple Icons, CC0) para la sección "Herramientas con las que trabajo" de la portada.
 - `videos/` y `posters/`: videos de los proyectos y su portada (frame en el segundo 4 o 9).
 - `videos/portafolio.mp4` y `posters/portafolio.jpg`: video de presentación de algunos proyectos (49 s, sin sonido) y su miniatura, en la portada.

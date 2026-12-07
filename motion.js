@@ -85,4 +85,33 @@
     });
     hero.addEventListener('pointerleave', function () { telefonos.style.transform = ''; });
   }
+
+  // Tarjetas: profundidad suave por puntero, sin movimiento automático en celulares.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.project').forEach(function (tarjeta) {
+      tarjeta.addEventListener('pointermove', function (ev) {
+        var r = tarjeta.getBoundingClientRect();
+        var x = (ev.clientX - r.left) / r.width - 0.5;
+        var y = (ev.clientY - r.top) / r.height - 0.5;
+        tarjeta.style.setProperty('--rx', (-y * 5).toFixed(2) + 'deg');
+        tarjeta.style.setProperty('--ry', (x * 6).toFixed(2) + 'deg');
+        tarjeta.style.setProperty('--mx', (x * 12).toFixed(2) + 'px');
+        tarjeta.style.setProperty('--my', (y * 10).toFixed(2) + 'px');
+        tarjeta.style.setProperty('--mx-back', (x * -4.2).toFixed(2) + 'px');
+        tarjeta.style.setProperty('--my-back', (y * -3.5 - 10).toFixed(2) + 'px');
+        tarjeta.style.setProperty('--mx-front', (x * 4.2).toFixed(2) + 'px');
+        tarjeta.style.setProperty('--my-front', (y * 3.5 - 18).toFixed(2) + 'px');
+      });
+      tarjeta.addEventListener('pointerleave', function () {
+        tarjeta.style.removeProperty('--rx');
+        tarjeta.style.removeProperty('--ry');
+        tarjeta.style.removeProperty('--mx');
+        tarjeta.style.removeProperty('--my');
+        tarjeta.style.removeProperty('--mx-back');
+        tarjeta.style.removeProperty('--my-back');
+        tarjeta.style.removeProperty('--mx-front');
+        tarjeta.style.removeProperty('--my-front');
+      });
+    });
+  }
 })();
