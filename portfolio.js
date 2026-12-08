@@ -15,11 +15,26 @@
   // Navegación móvil accesible.
   var menuButton = document.querySelector('.menu-btn');
   var menu = document.querySelector('#menu-principal');
+  var cursor = document.querySelector('.cursor-dot');
+  var modal = null;
+  var syncOverlayCursor = function () {
+    var open = Boolean(
+      (menuButton && menuButton.getAttribute('aria-expanded') === 'true') ||
+      (modal && modal.open)
+    );
+    document.body.classList.toggle('overlay-open', open);
+    if (cursor) {
+      cursor.classList.remove('is-active');
+      cursor.classList.toggle('is-suppressed', open);
+      cursor.style.opacity = '0';
+    }
+  };
   var closeMenu = function () {
     if (!menuButton || !menu) return;
     menuButton.setAttribute('aria-expanded', 'false');
     menuButton.setAttribute('aria-label', 'Abrir menú');
     menu.classList.remove('is-open');
+    syncOverlayCursor();
   };
   if (menuButton && menu) {
     menuButton.addEventListener('click', function () {
@@ -27,6 +42,7 @@
       menuButton.setAttribute('aria-expanded', String(!open));
       menuButton.setAttribute('aria-label', open ? 'Abrir menú' : 'Cerrar menú');
       menu.classList.toggle('is-open', !open);
+      syncOverlayCursor();
     });
     menu.addEventListener('click', function (ev) {
       if (ev.target.closest('a')) closeMenu();
@@ -55,7 +71,7 @@
   });
 
   // Modal con detalle de cada proyecto y copia de su maqueta real.
-  var modal = document.querySelector('#project-modal');
+  modal = document.querySelector('#project-modal');
   var modalClose = modal ? modal.querySelector('.modal-close') : null;
   var modalMedia = modal ? modal.querySelector('.modal-media') : null;
   var modalTitle = modal ? modal.querySelector('#modal-title') : null;
@@ -76,7 +92,10 @@
     if (modalTitle) modalTitle.textContent = title ? title.textContent : '';
     if (modalDescription) modalDescription.textContent = description ? description.textContent : '';
     if (modalLink) modalLink.href = card.href;
-    if (typeof modal.showModal === 'function') modal.showModal();
+    if (typeof modal.showModal === 'function') {
+      modal.showModal();
+      syncOverlayCursor();
+    }
   };
   projects.forEach(function (card) {
     card.addEventListener('click', function (ev) {
@@ -89,6 +108,10 @@
   if (modal) modal.addEventListener('click', function (ev) {
     if (ev.target === modal) modal.close();
   });
+  if (modal) {
+    modal.addEventListener('close', syncOverlayCursor);
+    modal.addEventListener('cancel', syncOverlayCursor);
+  }
 
   // Barras y línea de proceso entran al visible; sin animaciones si se pidió menos movimiento.
   var revealTargets = document.querySelectorAll('.skills, .about');
@@ -150,9 +173,9 @@
   }
 
   // Cursor puntual y reversible: solo aparece con puntero fino.
-  var cursor = document.querySelector('.cursor-dot');
   if (cursor && finePointer && !reducedMotion) {
     addEventListener('pointermove', function (ev) {
+      if (document.body.classList.contains('overlay-open')) return;
       cursor.style.left = ev.clientX + 'px';
       cursor.style.top = ev.clientY + 'px';
       cursor.style.opacity = '1';
