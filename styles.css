@@ -84,7 +84,6 @@
   .top a { color: var(--muted); text-decoration: none; font-weight: 500; }
   .top-nav { display: flex; gap: 20px; }
   .top strong, .top-nav a { white-space: nowrap; }
-  @media (max-width: 520px) { .top-nav a:not(:last-child) { display: none; } }
   .top a:hover { color: var(--ink); }
 
   /* Portada */
@@ -632,12 +631,14 @@
 
 /* Navegación fija y estados del estudio */
 main { padding-top: 64px; }
+main section[id], #inicio, #contacto { scroll-margin-top: 64px; }
 .top {
   position: fixed; inset: 0 0 auto; z-index: 40;
   background: color-mix(in srgb, var(--bg) 92%, transparent);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  padding: 10px 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px var(--gutter);
 }
 .top-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .top-right { position: relative; }
@@ -666,6 +667,15 @@ main { padding-top: 64px; }
 }
 .cursor-dot.is-active { transform: translate(-50%, -50%) scale(2.8); background: transparent; border-width: 2px; }
 @media (hover: hover) and (pointer: fine) { body { cursor: none; } body a, body button, body [tabindex] { cursor: none; } }
+body.overlay-open,
+body.overlay-open a,
+body.overlay-open button,
+body.overlay-open [tabindex],
+body.overlay-open .cursor-dot { cursor: auto !important; }
+body.overlay-open .cursor-dot,
+.cursor-dot.is-suppressed { opacity: 0 !important; visibility: hidden; }
+dialog:modal,
+dialog:modal * { cursor: auto !important; }
 
 /* Portada con trayectoria 3D */
 .hero { position: relative; isolation: isolate; }
@@ -687,7 +697,7 @@ main { padding-top: 64px; }
 .project.is-hidden { display: none; }
 
 /* Habilidades demostradas */
-.skills { padding-bottom: clamp(64px, 9vw, 120px); }
+.skills { padding-top: clamp(64px, 9vw, 120px); padding-bottom: clamp(64px, 9vw, 120px); }
 .skill-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
 .skill-card {
   position: relative; border-top: 2px solid var(--ink); padding: 20px 0 24px;
@@ -710,7 +720,7 @@ main { padding-top: 64px; }
 /* Sobre el trabajo */
 .about {
   display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr);
-  gap: clamp(32px,7vw,96px); padding-bottom: clamp(64px,9vw,120px);
+  gap: clamp(32px,7vw,96px); padding-top: clamp(64px,9vw,120px); padding-bottom: clamp(64px,9vw,120px);
 }
 .section-kicker { margin: 0 0 10px; color: var(--muted); font-size: .875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
 .about h2 { max-width: 13ch; font-size: clamp(2rem,4.5vw,4.25rem); }
@@ -733,6 +743,18 @@ main { padding-top: 64px; }
 .social-links a { border:1px solid var(--deep-soft); border-radius:999px; padding:8px 14px; text-decoration:none; }
 .social-links a:hover { background:var(--deep-text); color:var(--deep); }
 .contact a.mail { color: var(--deep-text); }
+.contact .contact-copy a.mail {
+  display: inline-block; max-width: 100%;
+  font-family: var(--body);
+  font-size: clamp(1rem, 1.8vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.25;
+  font-stretch: normal;
+  letter-spacing: 0;
+  border-bottom-width: 2px;
+  padding-bottom: 4px;
+  overflow-wrap: anywhere;
+}
 .contact-form { display:grid; gap:16px; }
 .form-row { display:grid; gap:7px; }
 .form-row label { font-weight:600; }
@@ -780,13 +802,15 @@ main { padding-top: 64px; }
   .top-inner { min-height:44px; }
   .menu-btn { display:block; }
   .top-nav {
-    position:absolute; left:var(--gutter); right:var(--gutter); top:64px;
+    position:fixed; left:var(--gutter); right:var(--gutter); top:64px;
     display:grid; gap:0; padding:8px; border:1px solid var(--line); border-radius:14px;
     background:var(--surface); box-shadow:0 20px 50px -20px var(--shadow);
     opacity:0; visibility:hidden; transform:translateY(-8px); transition:.22s;
   }
   .top-nav.is-open { opacity:1; visibility:visible; transform:translateY(0); }
   .top-nav a { display:block; padding:12px 10px; }
+  .hero h1 { max-width:12ch; }
+  .hero p { width:100%; max-width:34ch; }
   .hero::after { display:none; }
   .skill-grid { grid-template-columns:1fr; }
   .about { grid-template-columns:1fr; }
