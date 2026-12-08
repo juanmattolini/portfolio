@@ -174,6 +174,7 @@
 
   // Cursor puntual y reversible: solo aparece con puntero fino.
   if (cursor && finePointer && !reducedMotion) {
+    document.body.classList.add('has-custom-cursor');
     addEventListener('pointermove', function (ev) {
       if (document.body.classList.contains('overlay-open')) return;
       cursor.style.left = ev.clientX + 'px';
