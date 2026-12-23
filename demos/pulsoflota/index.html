@@ -7,6 +7,11 @@
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#0f172a">
     <title>PulsoFlota | Monitoreo de flota · demo</title>
+    <style>
+      /* Opt-in temprano para la transición entre documentos: no depende del CSS externo. */
+      @view-transition { navigation: auto; }
+      @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+    </style>
     <script>
       try {
         if (localStorage.getItem("pulsoflota.theme") === "dark") document.documentElement.dataset.theme = "dark";
