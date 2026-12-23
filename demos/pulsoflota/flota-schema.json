@@ -1,0 +1,834 @@
+{
+  "version": "1.0",
+  "schemas": {
+    "Dias": {
+      "description": "Días de semana habilitados para la consulta.",
+      "properties": {
+        "domingo": {
+          "type": "boolean",
+          "description": "Incluir domingo."
+        },
+        "jueves": {
+          "type": "boolean",
+          "description": "Incluir jueves."
+        },
+        "lunes": {
+          "type": "boolean",
+          "description": "Incluir lunes."
+        },
+        "martes": {
+          "type": "boolean",
+          "description": "Incluir martes."
+        },
+        "miercoles": {
+          "type": "boolean",
+          "description": "Incluir miércoles."
+        },
+        "sabado": {
+          "type": "boolean",
+          "description": "Incluir sábado."
+        },
+        "viernes": {
+          "type": "boolean",
+          "description": "Incluir viernes."
+        }
+      }
+    },
+    "FiltroBusqueda": {
+      "description": "Datos necesarios para consultar posiciones.",
+      "properties": {
+        "vehiculoId": {
+          "type": "integer",
+          "description": "ID del vehículo."
+        },
+        "hash": {
+          "type": "string",
+          "description": "Flota asociada."
+        },
+        "fechaDesde": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha y hora desde."
+        },
+        "fechaHasta": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha y hora hasta."
+        }
+      }
+    },
+    "FiltroFranja": {
+      "description": "Datos necesarios para consultar una franja horaria.",
+      "properties": {
+        "fechaDesde": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha y hora desde."
+        },
+        "dias": {
+          "$ref": "Dias",
+          "description": "Días de semana a consultar."
+        },
+        "fechaHasta": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha y hora hasta."
+        },
+        "operadorId": {
+          "type": "integer",
+          "nullable": true,
+          "description": "ID opcional del operador."
+        },
+        "hash": {
+          "type": "string",
+          "description": "Flota asociada."
+        },
+        "vehiculoId": {
+          "type": "integer",
+          "description": "ID del vehículo."
+        },
+        "horaDesde": {
+          "type": "integer",
+          "description": "Hora desde."
+        },
+        "horaHasta": {
+          "type": "integer",
+          "description": "Hora hasta."
+        }
+      }
+    },
+    "ItemAVL": {
+      "description": "Posición o evento AVL.",
+      "properties": {
+        "cpuID": {
+          "type": "string",
+          "nullable": true,
+          "description": "ID del CPU."
+        },
+        "fechaHora": {
+          "type": "string",
+          "nullable": true,
+          "description": "Fecha y hora."
+        },
+        "latitud": {
+          "type": "number",
+          "description": "Latitud."
+        },
+        "longitud": {
+          "type": "number",
+          "description": "Longitud."
+        },
+        "vehiculo": {
+          "type": "string",
+          "nullable": true,
+          "description": "Vehículo."
+        },
+        "vehiculoID": {
+          "type": "integer",
+          "description": "ID del vehículo."
+        },
+        "sitio": {
+          "type": "string",
+          "nullable": true,
+          "description": "Nombre del sitio."
+        },
+        "sitioID": {
+          "type": "integer",
+          "description": "ID del sitio."
+        },
+        "zona": {
+          "type": "string",
+          "nullable": true,
+          "description": "Nombre de la zona."
+        },
+        "zonaID": {
+          "type": "integer",
+          "description": "ID de la zona."
+        },
+        "direccion": {
+          "type": "integer",
+          "description": "Dirección."
+        },
+        "velocidad": {
+          "type": "integer",
+          "description": "Velocidad."
+        },
+        "observaciones": {
+          "type": "string",
+          "nullable": true,
+          "description": "Observaciones."
+        },
+        "tipoAVL": {
+          "type": "integer",
+          "description": "Tipo AVL."
+        },
+        "statusHardware": {
+          "type": "integer",
+          "description": "Estado del hardware."
+        },
+        "llave": {
+          "type": "string",
+          "nullable": true,
+          "description": "Llave."
+        },
+        "operador": {
+          "type": "string",
+          "nullable": true,
+          "description": "Nombre del operador."
+        },
+        "operadorID": {
+          "type": "integer",
+          "description": "ID del operador."
+        },
+        "metros": {
+          "type": "integer",
+          "description": "Metros."
+        },
+        "senialCelular": {
+          "type": "integer",
+          "description": "Señal celular."
+        },
+        "identificadorVehiculo": {
+          "type": "string",
+          "nullable": true,
+          "description": "Identificador del vehículo."
+        },
+        "numeroSecuenciaAVL": {
+          "type": "integer",
+          "description": "Número secuencial AVL."
+        },
+        "anexoVehicular": {
+          "type": "string",
+          "nullable": true,
+          "description": "Anexo vehicular."
+        },
+        "jsonAlerta": {
+          "type": "string",
+          "nullable": true,
+          "description": "JSON de alerta."
+        },
+        "jsonAVL": {
+          "type": "string",
+          "nullable": true,
+          "description": "JSON AVL."
+        },
+        "esPDC": {
+          "type": "boolean",
+          "description": "Indica PDC."
+        },
+        "esPdcDesc": {
+          "type": "string",
+          "nullable": true,
+          "description": "Descripción PDC."
+        },
+        "alertaNombre": {
+          "type": "string",
+          "nullable": true,
+          "description": "Nombre de alerta."
+        },
+        "evento": {
+          "type": "string",
+          "nullable": true,
+          "description": "Evento."
+        },
+        "eventoOriginal": {
+          "type": "string",
+          "nullable": true,
+          "description": "Código original del evento, si es indicio de fatiga."
+        },
+        "textoEventoOriginal": {
+          "type": "string",
+          "nullable": true,
+          "description": "Descripción original del evento, si es indicio de fatiga."
+        },
+        "tipoOrigen": {
+          "type": "integer",
+          "description": "Tipo de origen."
+        },
+        "dtFechaHora": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha y hora."
+        },
+        "atributos": {
+          "type": "object",
+          "nullable": true,
+          "description": "Información adicional de la posición."
+        },
+        "adjuntoVideo": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "nullable": true,
+          "description": "Rutas a videos adjuntos."
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "$ref": "ItemAVLEventoMedia"
+          },
+          "nullable": true,
+          "description": "Archivos multimedia asociados."
+        },
+        "datosPasajero": {
+          "$ref": "Pasajero",
+          "description": "Datos del pasajero."
+        },
+        "id": {
+          "type": "integer",
+          "nullable": true,
+          "description": "ID del detalle AVL."
+        }
+      }
+    },
+    "ItemAVLEventoMedia": {
+      "description": "Archivo asociado a un evento AVL.",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "nullable": true,
+          "description": "Tipo de archivo: video, imagen u otro."
+        },
+        "ruta": {
+          "type": "string",
+          "nullable": true,
+          "description": "Ruta o URL del archivo."
+        },
+        "canal": {
+          "type": "integer",
+          "description": "Canal asociado al archivo."
+        }
+      }
+    },
+    "ItemFranja": {
+      "description": "Registro devuelto por la consulta de franja horaria.",
+      "properties": {
+        "operador": {
+          "type": "string",
+          "nullable": true,
+          "description": "Operador."
+        },
+        "identificadorID": {
+          "type": "string",
+          "nullable": true,
+          "description": "Identificador."
+        },
+        "vehiculoDes": {
+          "type": "string",
+          "nullable": true,
+          "description": "Descripción del vehículo."
+        },
+        "vehiculoId": {
+          "type": "integer",
+          "description": "ID del vehículo."
+        },
+        "tipo": {
+          "type": "string",
+          "nullable": true,
+          "description": "Tipo de vehículo."
+        },
+        "fechaHora": {
+          "type": "string",
+          "nullable": true,
+          "description": "Fecha y hora."
+        },
+        "duracionSegundos": {
+          "type": "integer",
+          "description": "Duración en segundos."
+        },
+        "mts": {
+          "type": "integer",
+          "description": "Metros."
+        },
+        "zona": {
+          "type": "string",
+          "nullable": true,
+          "description": "Zona."
+        },
+        "sitio": {
+          "type": "string",
+          "nullable": true,
+          "description": "Sitio."
+        },
+        "latitud": {
+          "type": "integer",
+          "description": "Latitud."
+        },
+        "longitud": {
+          "type": "integer",
+          "description": "Longitud."
+        }
+      }
+    },
+    "Pasajero": {
+      "description": "Datos del pasajero.",
+      "properties": {
+        "operadorID": {
+          "type": "integer",
+          "description": "ID del operador."
+        },
+        "llave": {
+          "type": "string",
+          "nullable": true,
+          "description": "Llave del operador."
+        },
+        "operador": {
+          "type": "string",
+          "nullable": true,
+          "description": "Operador."
+        },
+        "dni": {
+          "type": "string",
+          "nullable": true,
+          "description": "DNI del operador."
+        }
+      }
+    },
+    "ResumenDiarioVehiculoConductor": {
+      "description": "Resumen diario de actividad de vehículo y conductor.",
+      "properties": {
+        "vehiculo": {
+          "type": "string",
+          "nullable": true,
+          "description": "Patente o nombre del vehículo."
+        },
+        "veh_id": {
+          "type": "integer",
+          "description": "ID del vehículo."
+        },
+        "identificador": {
+          "type": "string",
+          "nullable": true,
+          "description": "Identificador del conductor."
+        },
+        "dni": {
+          "type": "string",
+          "nullable": true,
+          "description": "DNI vigente del conductor."
+        },
+        "fecha": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha del resumen."
+        },
+        "conductor": {
+          "type": "string",
+          "nullable": true,
+          "description": "Conductor."
+        },
+        "kms": {
+          "type": "number",
+          "description": "Kilómetros."
+        },
+        "maxima": {
+          "type": "integer",
+          "description": "Velocidad máxima."
+        },
+        "tiempoActivoSegundos": {
+          "type": "integer",
+          "description": "Tiempo en movimiento, en segundos."
+        },
+        "tiempoDetenidoSegundos": {
+          "type": "integer",
+          "description": "Tiempo detenido, en segundos."
+        },
+        "tiempoRalentiSegundos": {
+          "type": "integer",
+          "description": "Tiempo en ralentí, en segundos."
+        },
+        "tiempoDesconexionSegundos": {
+          "type": "integer",
+          "description": "Tiempo desconectado, en segundos."
+        },
+        "empresaId": {
+          "type": "integer",
+          "description": "ID de la empresa."
+        },
+        "empresaDescripcion": {
+          "type": "string",
+          "nullable": true,
+          "description": "Nombre de la empresa."
+        }
+      }
+    },
+    "UltimaPosicion": {
+      "description": "Última posición de un vehículo.",
+      "properties": {
+        "cpuID": {
+          "type": "string",
+          "nullable": true,
+          "description": "ID del CPU."
+        },
+        "vehiculoId": {
+          "type": "integer",
+          "description": "ID del vehículo."
+        },
+        "vehiculo": {
+          "type": "string",
+          "nullable": true,
+          "description": "Vehículo."
+        },
+        "fechaHora": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha y hora."
+        },
+        "latitud": {
+          "type": "number",
+          "description": "Latitud."
+        },
+        "longitud": {
+          "type": "number",
+          "description": "Longitud."
+        },
+        "evento": {
+          "type": "string",
+          "nullable": true,
+          "description": "Evento."
+        },
+        "velocidad": {
+          "type": "integer",
+          "description": "Velocidad."
+        },
+        "direccion": {
+          "type": "integer",
+          "description": "Dirección."
+        },
+        "contacto": {
+          "type": "integer",
+          "description": "Contacto."
+        },
+        "ralenti": {
+          "type": "integer",
+          "description": "Ralentí."
+        },
+        "operadorId": {
+          "type": "integer",
+          "description": "ID del operador."
+        },
+        "operadorNombre": {
+          "type": "string",
+          "nullable": true,
+          "description": "Nombre del operador."
+        },
+        "llaveOperador": {
+          "type": "string",
+          "nullable": true,
+          "description": "Llave del operador."
+        },
+        "anexoEntidadId": {
+          "type": "integer",
+          "nullable": true,
+          "description": "ID de entidad del anexo."
+        },
+        "anexoNombre": {
+          "type": "string",
+          "nullable": true,
+          "description": "Nombre del anexo."
+        },
+        "anexoTipoNombre": {
+          "type": "string",
+          "nullable": true,
+          "description": "Tipo de anexo."
+        }
+      }
+    },
+    "VehiculoDesc": {
+      "description": "Vehículo de la flota.",
+      "properties": {
+        "vehiculoId": {
+          "type": "integer",
+          "description": "ID del vehículo."
+        },
+        "nombre": {
+          "type": "string",
+          "nullable": true,
+          "description": "Nombre."
+        },
+        "patente": {
+          "type": "string",
+          "nullable": true,
+          "description": "Patente."
+        }
+      }
+    },
+    "VehiculoKms": {
+      "description": "Odómetro y kilometraje del vehículo.",
+      "properties": {
+        "vehiculoId": {
+          "type": "integer",
+          "description": "ID del vehículo."
+        },
+        "nombre": {
+          "type": "string",
+          "nullable": true,
+          "description": "Nombre del vehículo."
+        },
+        "origen": {
+          "type": "string",
+          "nullable": true,
+          "description": "Origen del dato de inicialización."
+        },
+        "odometroInicial": {
+          "type": "integer",
+          "description": "Odómetro inicial."
+        },
+        "fechaodometroInicial": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha de inicialización del odómetro."
+        },
+        "odometroFinal": {
+          "type": "integer",
+          "description": "Odómetro final, posiblemente calculado por GPS."
+        },
+        "horometroFinal": {
+          "type": "integer",
+          "description": "Horómetro final informado por mantenimiento."
+        },
+        "fechaHoraUltimoRegistro": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha y hora del último registro analizado."
+        }
+      }
+    }
+  },
+  "operations": [
+    {
+      "id": "ObtenerVehiculos",
+      "label": "Vehículos",
+      "method": "GET",
+      "responseSchema": "VehiculoDesc",
+      "fields": []
+    },
+    {
+      "id": "CuentaKilometros",
+      "label": "Odómetro",
+      "method": "GET",
+      "responseSchema": "VehiculoKms",
+      "fields": [
+        {
+          "name": "veh_id",
+          "type": "integer",
+          "description": "ID opcional del vehículo."
+        }
+      ]
+    },
+    {
+      "id": "ResumenDiario",
+      "label": "Resumen diario",
+      "method": "GET",
+      "responseSchema": "ResumenDiarioVehiculoConductor",
+      "fields": [
+        {
+          "name": "desde",
+          "type": "string",
+          "format": "date-time",
+          "required": true,
+          "description": "Fecha y hora desde."
+        },
+        {
+          "name": "hasta",
+          "type": "string",
+          "format": "date-time",
+          "required": true,
+          "description": "Fecha y hora hasta."
+        },
+        {
+          "name": "veh_id",
+          "type": "integer",
+          "description": "ID opcional del vehículo."
+        },
+        {
+          "name": "llaveSinAsignar",
+          "type": "boolean",
+          "description": "Consultar solo llaves sin asignar."
+        },
+        {
+          "name": "empresaOperador",
+          "type": "boolean",
+          "description": "Incluir datos de empresa."
+        }
+      ]
+    },
+    {
+      "id": "ConsultaPosiciones",
+      "label": "Posiciones",
+      "method": "POST",
+      "requestSchema": "FiltroBusqueda",
+      "responseSchema": "ItemAVL",
+      "fields": [
+        {
+          "name": "vehiculoId",
+          "type": "integer",
+          "required": true,
+          "description": "ID del vehículo."
+        },
+        {
+          "name": "fechaDesde",
+          "type": "string",
+          "format": "date-time",
+          "required": true,
+          "description": "Fecha y hora desde."
+        },
+        {
+          "name": "fechaHasta",
+          "type": "string",
+          "format": "date-time",
+          "required": true,
+          "description": "Fecha y hora hasta. El rango no puede superar dos días."
+        }
+      ]
+    },
+    {
+      "id": "UltimaPosicion",
+      "label": "Última posición",
+      "method": "GET",
+      "responseSchema": "UltimaPosicion",
+      "fields": []
+    },
+    {
+      "id": "FranjaHoraria",
+      "label": "Franja horaria",
+      "method": "POST",
+      "requestSchema": "FiltroFranja",
+      "responseSchema": "ItemFranja",
+      "fields": [
+        {
+          "name": "fechaDesde",
+          "type": "string",
+          "format": "date-time",
+          "required": true,
+          "description": "Fecha y hora desde."
+        },
+        {
+          "name": "dias",
+          "type": "object",
+          "schema": "Dias",
+          "required": true,
+          "description": "Días de semana a consultar."
+        },
+        {
+          "name": "fechaHasta",
+          "type": "string",
+          "format": "date-time",
+          "required": true,
+          "description": "Fecha y hora hasta."
+        },
+        {
+          "name": "operadorId",
+          "type": "integer",
+          "description": "ID opcional del operador."
+        },
+        {
+          "name": "vehiculoId",
+          "type": "integer",
+          "required": true,
+          "description": "ID del vehículo."
+        },
+        {
+          "name": "horaDesde",
+          "type": "integer",
+          "required": true,
+          "description": "Hora desde (0–23)."
+        },
+        {
+          "name": "horaHasta",
+          "type": "integer",
+          "required": true,
+          "description": "Hora hasta (0–23)."
+        }
+      ]
+    },
+    {
+      "id": "ResumenDiarioAgrupadoPorVeh",
+      "label": "Resumen agrupado por vehículo",
+      "method": "GET",
+      "responseSchema": "ResumenDiarioVehiculoConductor",
+      "fields": [
+        {
+          "name": "desde",
+          "type": "string",
+          "format": "date-time",
+          "required": true,
+          "description": "Fecha y hora desde."
+        },
+        {
+          "name": "hasta",
+          "type": "string",
+          "format": "date-time",
+          "required": true,
+          "description": "Fecha y hora hasta."
+        },
+        {
+          "name": "veh_id",
+          "type": "integer",
+          "description": "ID opcional del vehículo."
+        },
+        {
+          "name": "llaveSinAsignar",
+          "type": "boolean",
+          "description": "Consultar solo llaves sin asignar."
+        },
+        {
+          "name": "empresaOperador",
+          "type": "boolean",
+          "description": "Incluir datos de empresa."
+        }
+      ]
+    }
+  ],
+  "demoApi": {
+    "defaultOperation": "UltimaPosicion",
+    "operations": {
+      "ObtenerVehiculos": {
+        "available": false,
+        "label": "no incluida en la demo",
+        "summary": "Operación no incluida en esta demo estática.",
+        "message": "La operación ObtenerVehiculos no está incluida en la demo estática de PulsoFlota. No se envía ninguna solicitud."
+      },
+      "CuentaKilometros": {
+        "available": false,
+        "label": "no incluida en la demo",
+        "summary": "Operación no incluida en esta demo estática.",
+        "message": "La operación CuentaKilometros no está incluida en la demo estática de PulsoFlota. No se envía ninguna solicitud."
+      },
+      "ResumenDiario": {
+        "available": false,
+        "label": "no incluida en la demo",
+        "summary": "Operación no incluida en esta demo estática.",
+        "message": "La operación ResumenDiario no está incluida en la demo estática de PulsoFlota. No se envía ninguna solicitud."
+      },
+      "ConsultaPosiciones": {
+        "available": true,
+        "label": "simulada en el navegador",
+        "summary": "POST /posiciones devuelve el histórico simulado por móvil (máx. 2 días).",
+        "message": "La ruta POST /posiciones se resuelve en el navegador con posiciones ficticias y un rango de hasta dos días. No requiere hash ni credenciales.",
+        "method": "POST",
+        "path": "/posiciones"
+      },
+      "UltimaPosicion": {
+        "available": true,
+        "label": "simulada en el navegador",
+        "summary": "GET /ultima-posicion devuelve la flota de ejemplo generada en el navegador.",
+        "message": "La ruta GET /ultima-posicion se resuelve en el navegador con datos ficticios. No requiere hash ni credenciales.",
+        "method": "GET",
+        "path": "/ultima-posicion"
+      },
+      "FranjaHoraria": {
+        "available": false,
+        "label": "no incluida en la demo",
+        "summary": "Operación no incluida en esta demo estática.",
+        "message": "La operación FranjaHoraria no está incluida en la demo estática de PulsoFlota. No se envía ninguna solicitud."
+      },
+      "ResumenDiarioAgrupadoPorVeh": {
+        "available": false,
+        "label": "no incluida en la demo",
+        "summary": "Operación no incluida en esta demo estática.",
+        "message": "La operación ResumenDiarioAgrupadoPorVeh no está incluida en la demo estática de PulsoFlota. No se envía ninguna solicitud."
+      }
+    }
+  }
+}

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulsoFlota, Juan Mattolini</title>
+<meta name="description" content="Caso de desarrollo: PulsoFlota, panel de monitoreo de flota con mapa, indicadores, catálogo de eventos, trayectorias y exportación CSV. Incluye una demo estática con datos ficticios.">
+<meta property="og:title" content="PulsoFlota, caso de desarrollo">
+<meta property="og:description" content="Seguimiento de flota en tiempo real con Node-RED y OAuth del lado del servidor. Probá la demo estática con 26 móviles ficticios.">
+<meta property="og:image" content="capturas/pulsoflota-posiciones-claro.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#E6E9E7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121A16" media="(prefers-color-scheme: dark)">
+<script src="tema.js"></script>
+<link rel="stylesheet" href="styles.css?v=pulsoflota1">
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="home" href="./">Juan Mattolini</a>
+  <div class="top-right"><nav class="top-nav"><a href="./#proyectos">Proyectos</a><a href="rutanexo.html">RutaNexo</a><a href="#contacto">Contacto</a></nav><button class="theme-btn" type="button" aria-label="Cambiar a modo oscuro"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></button></div>
+</header>
+
+<main>
+  <section class="case case-first" aria-labelledby="pulsoflota-titulo">
+    <div class="wrap">
+      <div class="case-intro">
+        <div>
+          <h1 class="case-title" id="pulsoflota-titulo">PulsoFlota</h1>
+          <p class="lead">Un panel para seguir la flota de una empresa: dónde está cada móvil, cómo viene reportando, qué eventos registra y por dónde pasó en las últimas horas. La demo es una réplica estática de la interfaz con 26 móviles ficticios en la zona de Rosario: podés abrir el mapa, consultar el histórico y descargar el CSV sin credenciales y sin instalar nada.</p>
+          <p class="links">
+            <a class="btn" href="demos/pulsoflota/">Probar la demo</a>
+            <a class="link" href="#contacto">Consultar por el código</a>
+          </p>
+        </div>
+        <dl class="facts">
+          <div><dt>Tipo</dt><dd>Panel web de monitoreo de flota en tiempo real</dd></div>
+          <div><dt>Stack</dt><dd>Node-RED para el flujo de datos; HTML, CSS y JavaScript sin frameworks; Leaflet para el mapa</dd></div>
+          <div><dt>Integración</dt><dd>API de un proveedor de rastreo, con token OAuth que se renueva y permanece del lado del servidor</dd></div>
+          <div><dt>Interfaz</dt><dd>Últimas posiciones, indicadores, catálogo de 60 eventos, trayectorias, consulta y exportación CSV</dd></div>
+          <div><dt>Demo web</dt><dd>Réplica estática con 26 móviles ficticios, 25 con ubicación y uno sin coordenadas; las respuestas se simulan en el navegador.</dd></div>
+          <div><dt>Código</dt><dd>Repositorio privado en GitHub</dd></div>
+        </dl>
+      </div>
+
+      <section class="case-gallery" aria-labelledby="demo-capturas">
+        <h2 class="case-h" id="demo-capturas">La demo por dentro</h2>
+        <p>Cuatro pantallas de la demo con datos ficticios. Si el sitio está en modo oscuro, la galería muestra las capturas oscuras y el mapa cambia de capa.</p>
+        <div class="case-gallery-grid">
+          <figure>
+            <div class="device-browser">
+              <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+              <img class="th-light" src="capturas/pulsoflota-posiciones-claro.webp" alt="Demo de PulsoFlota: pantalla de últimas posiciones con un mapa de Rosario y alrededores, 25 marcadores de móviles, barra lateral de navegación y filtros de estado." width="1600" height="1000" loading="lazy">
+              <img class="th-dark" src="capturas/pulsoflota-posiciones-oscuro.webp" alt="Demo de PulsoFlota en modo oscuro: pantalla de últimas posiciones con un mapa de Rosario y alrededores, 25 marcadores de móviles, barra lateral de navegación y filtros de estado." width="1600" height="1000" loading="lazy">
+            </div>
+            <figcaption><strong>Últimas posiciones</strong> Mapa con los 25 móviles que reportan coordenadas, búsqueda por vehículo o conductor, filtros por estado y cambio entre mapa y tabla.</figcaption>
+          </figure>
+          <figure>
+            <div class="device-browser">
+              <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+              <img class="th-light" src="capturas/pulsoflota-indicadores-claro.webp" alt="Demo de PulsoFlota: pantalla de indicadores con entidades totales, móviles circulando y detenidos, velocidad en circulación, frescura de reportes, mayor velocidad y eventos de la flota." width="1600" height="1000" loading="lazy">
+              <img class="th-dark" src="capturas/pulsoflota-indicadores-oscuro.webp" alt="Demo de PulsoFlota en modo oscuro: pantalla de indicadores con entidades totales, móviles circulando y detenidos, velocidad en circulación, frescura de reportes, mayor velocidad y eventos de la flota." width="1600" height="1000" loading="lazy">
+            </div>
+            <figcaption><strong>Indicadores</strong> Entidades, velocidad en circulación, frescura de los reportes, mayor velocidad y eventos de la flota en el último reporte.</figcaption>
+          </figure>
+          <figure>
+            <div class="device-browser">
+              <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+              <img class="th-light" src="capturas/pulsoflota-eventos-claro.webp" alt="Demo de PulsoFlota: ayuda con el catálogo de eventos, buscador por código o significado y tabla con código, significado y categoría." width="1600" height="1000" loading="lazy">
+              <img class="th-dark" src="capturas/pulsoflota-eventos-oscuro.webp" alt="Demo de PulsoFlota en modo oscuro: ayuda con el catálogo de eventos, buscador por código o significado y tabla con código, significado y categoría." width="1600" height="1000" loading="lazy">
+            </div>
+            <figcaption><strong>Catálogo de eventos</strong> Sesenta códigos con su significado y categoría, con buscador por código o por texto. Los que no tienen leyenda pública se muestran como «sin descripción oficial».</figcaption>
+          </figure>
+          <figure>
+            <div class="device-browser">
+              <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+              <img class="th-light" src="capturas/pulsoflota-consulta-form-claro.webp" alt="Demo de PulsoFlota: consulta de posiciones con la operación última posición seleccionada, API simulada, operaciones disponibles y botón Consultar datos." width="1600" height="1000" loading="lazy">
+              <img class="th-dark" src="capturas/pulsoflota-consulta-form-oscuro.webp" alt="Demo de PulsoFlota en modo oscuro: consulta de posiciones con la operación última posición seleccionada, API simulada, operaciones disponibles y botón Consultar datos." width="1600" height="1000" loading="lazy">
+            </div>
+            <figcaption><strong>Consulta de posiciones</strong> Formulario para pedir la última posición o el histórico de un móvil. En la demo, la API se simula en el navegador y no pide credenciales.</figcaption>
+          </figure>
+        </div>
+        <p class="links"><a class="link" href="demos/pulsoflota/">Probar la demo interactiva</a></p>
+      </section>
+
+      <h2 class="case-h">Qué hace, sección por sección</h2>
+      <div class="features">
+        <article>
+          <h3>Últimas posiciones</h3>
+          <p>El mapa muestra cada móvil con un color según su estado: en movimiento, detenido o sin reportar hace más de una hora. Al tocar un marcador aparecen el conductor, la velocidad, las coordenadas, el evento y la antigüedad del último reporte.</p>
+          <p>La búsqueda encuentra por vehículo o por conductor, los filtros acotan por estado y ubicación, y la vista de tabla muestra los mismos datos en columnas.</p>
+        </article>
+        <article>
+          <h3>Indicadores de la flota</h3>
+          <p>Un resumen con el total de entidades, cuántas circulan, la velocidad promedio y máxima, la distribución por franjas de velocidad y la frescura de las señales.</p>
+          <p>También ordena qué móviles llevan más tiempo sin reportar y cuáles van más rápido, con accesos directos a cada uno.</p>
+        </article>
+        <article>
+          <h3>Eventos con significado</h3>
+          <p>Los códigos del campo de evento se traducen con un catálogo de 60 entradas: estado del vehículo, energía, señal GPS, seguridad vial, fatiga del conductor, ADAS y códigos sin leyenda oficial.</p>
+          <p>La ayuda permite buscar por código o por significado, y el CSV exporta el código junto a su descripción.</p>
+        </article>
+        <article>
+          <h3>Trayectorias e histórico</h3>
+          <p>Desde la tabla o el listado de entidades se abre la trayectoria de un móvil con un rango de hasta 48 horas. La traza se dibuja sobre el mapa con puntos de inicio y fin, y un resumen indica cantidad de puntos, distancia recorrida y duración.</p>
+          <p>Con los atajos de 6, 24 y 48 horas el rango se arma en un toque.</p>
+        </article>
+        <article>
+          <h3>Consulta de posiciones</h3>
+          <p>La vista de consulta arma el formulario a partir de un esquema: operación, filtros y campos requeridos. En la demo se simulan la última posición y la consulta histórica de hasta dos días; el resto de las operaciones figura como no incluida.</p>
+          <p>No pide código de acceso ni credenciales: las respuestas se generan en el navegador con la flota ficticia.</p>
+        </article>
+        <article>
+          <h3>CSV y actualización</h3>
+          <p>La tabla filtrada se descarga en CSV UTF-8 con separador punto y coma, lista para abrir en Excel, con el significado de cada evento incluido.</p>
+          <p>Las últimas posiciones se actualizan a mano o con autorrefresco de 15, 30, 60 o 120 segundos.</p>
+        </article>
+      </div>
+
+      <h2 class="case-h">Cómo está armada</h2>
+      <div class="arch" role="img" aria-label="Diagrama: el proveedor de rastreo entrega posiciones y eventos a un flujo de Node-RED que renueva el token OAuth y las normaliza. El flujo sirve JSON al panel web, que arma el mapa, los indicadores, las trayectorias y la exportación CSV. En la demo estática, el navegador simula esas respuestas con una flota ficticia.">
+        <div class="arch-col">
+          <p class="arch-title">El proveedor</p>
+          <div class="node">API de posiciones y eventos</div>
+          <div class="node">OAuth para autorizar las consultas</div>
+          <div class="node node-soft">La credencial queda del lado del servidor</div>
+        </div>
+        <div class="arch-link"><span>consulta</span></div>
+        <div class="arch-col">
+          <p class="arch-title">Node-RED</p>
+          <div class="node">Flujo que renueva el token y consulta la API</div>
+          <div class="node">Normaliza y sirve los datos al panel</div>
+          <div class="node node-soft">Endpoints JSON para cada operación</div>
+        </div>
+        <div class="arch-link"><span>sirve al panel</span></div>
+        <div class="arch-col">
+          <p class="arch-title">El panel</p>
+          <div class="node">Mapa, indicadores, eventos y trayectorias</div>
+          <div class="node">Consulta, filtros y exportación CSV</div>
+          <div class="node node-soft">En la demo: respuestas simuladas en el navegador</div>
+        </div>
+      </div>
+
+      <h2 class="case-h">Decisiones de desarrollo</h2>
+      <div class="decisions">
+        <div>
+          <h3>El token no llega al navegador</h3>
+          <p>El flujo de Node-RED hace las consultas al proveedor de rastreo y renueva el token OAuth del lado del servidor. El panel solo consume las respuestas JSON que publica el flujo: si se abre la pestaña de red, no hay credenciales ni tokens a la vista.</p>
+        </div>
+        <div>
+          <h3>Códigos traducidos, no números sueltos</h3>
+          <p>El campo de evento de la API llega como códigos cortos. El panel los cruza con un catálogo de 60 entradas, muestra su categoría y el CSV agrega el significado. Los códigos que el proveedor no documenta públicamente se muestran como sin descripción oficial, sin inventarles un nombre.</p>
+        </div>
+        <div>
+          <h3>Histórico acotado a dos días</h3>
+          <p>La consulta histórica y las trayectorias aceptan rangos de hasta 48 horas, con atajos de 6, 24 y 48 horas. Así una trayectoria no trae semanas de puntos ni vuelve ilegible el mapa.</p>
+        </div>
+        <div>
+          <h3>Mapa y tabla con los mismos datos</h3>
+          <p>No todos leen un mapa con la misma facilidad. La vista de tabla muestra las mismas entidades en columnas y permite abrir la trayectoria; el mapa queda para ubicar los móviles de un vistazo.</p>
+        </div>
+        <div>
+          <h3>CSV listo para la planilla</h3>
+          <p>El archivo sale con BOM UTF-8, separador punto y coma y el significado de cada evento, para abrirlo en Excel en castellano sin pelear con los acentos ni con las columnas.</p>
+        </div>
+        <div>
+          <h3>La demo no sale del navegador</h3>
+          <p>La copia del portafolio intercepta las consultas y las responde con datos ficticios generados en el momento. No hay servidor propio, credenciales ni pedidos a la API real: lo único externo son los mosaicos públicos del mapa.</p>
+        </div>
+      </div>
+
+      <p class="case-foot case-foot-gap">El código de la app está en un repositorio privado. La demo de este portafolio usa una flota ficticia y no se conecta con la versión local.</p>
+    </div>
+  </section>
+
+  <section class="wrap next" aria-label="Otro proyecto">
+    <a href="app-casa.html"><span>Otro proyecto</span><b>App Casa: mantenimiento del hogar</b></a>
+  </section>
+</main>
+
+<section class="contact" id="contacto" aria-labelledby="contacto-titulo">
+  <div class="wrap">
+    <p id="contacto-titulo">¿Tu equipo sigue vehículos con planillas y mensajes? Contame cómo lo hacen hoy.</p>
+    <a class="mail" href="mailto:mattolinijuansebastian@gmail.com?subject=Quiero%20un%20panel%20de%20flota">mattolinijuansebastian@gmail.com</a>
+    <footer>Juan Sebastián Mattolini, desarrollo de apps y soluciones a medida.</footer>
+  </div>
+</section>
+<script src="motion.js"></script>
+</body>
+</html>

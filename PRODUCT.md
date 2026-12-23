@@ -30,9 +30,9 @@ Visitors use a public, static portfolio on desktop or mobile. They browse projec
 - Respect keyboard access, reduced-motion preferences, mobile input, and light/dark system behavior where appropriate.
 
 ## Evidence on Hand
-- `index.html` contains the service description, seven project summaries, technology list, and work process.
-- The project detail pages and `demos/` contain additional project information and runnable demos.
-- `capturas/`, `posters/`, and `videos/` contain real project media.
+- `index.html` contains the service description, eight project summaries, technology list, and work process.
+- The project detail pages and `demos/` contain additional project information and runnable demos, including the static PulsoFlota panel, which simulates its API responses in the browser with fictional fleet data and no credentials.
+- `capturas/`, `posters/`, and `videos/` contain project media; `/capturas/pulsoflota-*` are captures of the public demo with fictional fleet data.
 - `logos/` contains the existing technology marks.
 - A GitHub project repository is available at `https://github.com/juanmattolini/portfolio`.
 - No education or public-location evidence is on hand; no dedicated social links or form backend are configured.

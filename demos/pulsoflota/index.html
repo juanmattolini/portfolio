@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Demo estática de PulsoFlota: monitoreo de flota con datos ficticios, mapa, indicadores, catálogo de eventos, trayectorias y exportación CSV.">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#0f172a">
+    <title>PulsoFlota | Monitoreo de flota · demo</title>
+    <script>
+      try {
+        if (localStorage.getItem("pulsoflota.theme") === "dark") document.documentElement.dataset.theme = "dark";
+      } catch (error) {}
+    </script>
+    <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./vendor/leaflet/leaflet.js" defer></script>
+    <script src="./demo.js" defer></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3.5 6.2v13.4L9 17.4l6 2.4 5.5-2.2V4.2L15 6.4 9 4Z"/><path d="M9 4v13.4M15 6.4v13.4"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.2L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.2L20 15.5"/><path d="M20 20v-4.5h-4.5"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.2 14.3A8.5 8.5 0 0 1 9.7 3.8 8.5 8.5 0 1 0 20.2 14.3Z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+      <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M8.5 4H4v4.5M15.5 4H20v4.5M8.5 20H4v-4.5M15.5 20H20v-4.5"/></symbol>
+      <symbol id="i-fullscreen-exit" viewBox="0 0 24 24"><path d="M4 8.5h4.5V4M20 8.5h-4.5V4M4 15.5h4.5V20M20 15.5h-4.5V20"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.9 2.1c-.9.6-1.5 1.1-1.5 2.1"/><circle cx="12" cy="17" r=".7" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2.5 6.5h11v10h-11zM13.5 9.5h4l3 3.2v3.8h-7"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 4.7-9 4.7-9-4.7L12 3Z"/><path d="m4 12 8 4.2 8-4.2M4 16.3l8 4.2 8-4.2"/></symbol>
+      <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.2 17.5a9 9 0 1 1 15.6 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13.5" r="1.4"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+      <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6.2 7.4v5.3l-3.6 1.8v-7.1L4 5Z"/></symbol>
+      <symbol id="i-fit" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><circle cx="12" cy="12" r="2"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.5-3.3 2.7-5.3 6-5.3s5.5 2 6 5.3"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.5c2 .5 3.1 2.2 3.5 4.5"/></symbol>
+      <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.2 2.6 2.6 5-5.3"/></symbol>
+      <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18h5.3a3 3 0 0 0 0-6h-3a3 3 0 0 1 0-6h5.3"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.4 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.6 12 21 12 21Z"/><circle cx="12" cy="10.3" r="2.2"/></symbol>
+      <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m4.5 14.5 8.8-8.8a2 2 0 0 1 2.8 0l2.7 2.7a2 2 0 0 1 0 2.8l-7.4 7.4H7.2l-2.7-2.7a1 1 0 0 1 0-1.4Z"/><path d="m9.5 9.5 5.5 5.5M11.4 18.6H20"/></symbol>
+      <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6.5" rx="2"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="2"/><path d="M7 7.2h.01M7 16.8h.01M11 7.2h5M11 16.8h5"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.7" r=".7" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></symbol>
+    </svg>
+
+    <div class="app-shell" id="app-shell">
+      <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+      <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">P</div>
+          <div class="brand-text">
+            <strong>PULSOFLOTA</strong>
+            <span>Monitoreo de flota · demo</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <p class="nav-caption">Panel</p>
+          <button class="nav-item is-active" type="button" data-nav-view="indicadores" title="Indicadores">
+            <svg class="icon"><use href="#i-grid"></use></svg>
+            <span class="nav-item-label">Indicadores</span>
+          </button>
+          <p class="nav-caption">Mapa</p>
+          <button class="nav-item" type="button" data-nav-view="posiciones" title="Últimas posiciones">
+            <svg class="icon"><use href="#i-map"></use></svg>
+            <span class="nav-item-label">Últimas posiciones</span>
+            <span class="nav-pill" id="nav-live-count" hidden>0</span>
+          </button>
+          <button class="nav-item" type="button" data-nav-view="consulta" title="Consulta de posiciones">
+            <svg class="icon"><use href="#i-search"></use></svg>
+            <span class="nav-item-label">Consulta de posiciones</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-connection">
+            <span class="conn-dot" aria-hidden="true"></span>
+            <div>
+              <strong>Demo estática</strong>
+              <span>Datos simulados en el navegador</span>
+            </div>
+          </div>
+          <button class="sidebar-help" id="sidebar-help" type="button" title="Ayuda y atajos">
+            <svg class="icon"><use href="#i-help"></use></svg>
+            <span>Ayuda y atajos</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <header class="topbar">
+          <button id="sidebar-toggle" class="icon-button" type="button" aria-label="Mostrar u ocultar menú" title="Menú">
+            <svg class="icon"><use href="#i-menu"></use></svg>
+          </button>
+          <button id="template-pill" class="template-pill" type="button" title="Ir a consulta de posiciones">
+            <span class="template-icon"><svg class="icon"><use href="#i-database"></use></svg></span>
+            <span class="template-copy">
+              <strong id="template-label">Flota demo · PulsoFlota</strong>
+              <small id="template-sub">Datos simulados en el navegador</small>
+            </span>
+            <svg class="icon template-chevron"><use href="#i-chevron"></use></svg>
+          </button>
+          <div class="topbar-spacer"></div>
+          <div class="topbar-actions">
+            <span class="connection-badge" title="Datos generados en el navegador"><span></span> Datos simulados</span>
+            <button id="global-refresh" class="icon-button" type="button" aria-label="Actualizar últimas posiciones" title="Actualizar últimas posiciones (R)">
+              <svg class="icon"><use href="#i-refresh"></use></svg>
+            </button>
+            <button id="theme-toggle" class="icon-button" type="button" aria-label="Cambiar tema" title="Cambiar tema (T)">
+              <svg class="icon"><use href="#i-moon"></use></svg>
+            </button>
+            <button id="fullscreen-toggle" class="icon-button" type="button" aria-label="Pantalla completa" title="Pantalla completa">
+              <svg class="icon"><use href="#i-fullscreen"></use></svg>
+            </button>
+            <button id="help-open" class="icon-button" type="button" aria-label="Ayuda" title="Ayuda y atajos">
+              <svg class="icon"><use href="#i-help"></use></svg>
+            </button>
+          </div>
+        </header>
+
+        <main class="content" id="content">
+          <!-- INDICADORES -->
+          <section class="view view-indicadores" data-view-panel="indicadores" aria-labelledby="indicadores-title">
+            <div class="page-heading">
+              <div class="page-title-row">
+                <span class="page-title-icon"><svg class="icon"><use href="#i-grid"></use></svg></span>
+                <h1 id="indicadores-title">Indicadores</h1>
+              </div>
+              <p class="page-subtitle">Resumen operativo de la flota de ejemplo a partir de la última posición simulada.</p>
+            </div>
+
+            <div class="indicators-meta">
+              <div class="indicators-meta-copy">
+                <p><span class="meta-label">Fuente:</span> <strong id="indicador-source">Datos simulados · Última posición</strong></p>
+                <p id="indicador-updated">Última actualización: —</p>
+              </div>
+              <button id="indicators-refresh" class="primary-button compact" type="button">
+                <svg class="icon"><use href="#i-refresh"></use></svg>
+                <span>Actualizar</span>
+              </button>
+            </div>
+
+            <div id="indicadores-error" class="inline-alert" role="alert" hidden></div>
+
+            <div id="indicadores-empty" class="card empty-card">
+              <div class="empty-card-icon"><svg class="icon"><use href="#i-truck"></use></svg></div>
+              <h2 id="indicadores-empty-title">Cargando últimas posiciones…</h2>
+              <p id="indicadores-empty-text">Cargando la flota de ejemplo…</p>
+              <div class="empty-card-actions">
+                <button id="indicadores-load" class="primary-button compact" type="button">
+                  <svg class="icon"><use href="#i-refresh"></use></svg>
+                  <span>Cargar últimas posiciones</span>
+                </button>
+                <button id="indicadores-go-consulta" class="secondary-button compact" type="button">Ir a consulta</button>
+              </div>
+            </div>
+
+            <div id="indicadores-content" class="indicators-content" hidden>
+              <div class="kpi-grid">
+                <article class="card entities-card">
+                  <header class="card-head">
+                    <span class="card-icon indigo"><svg class="icon"><use href="#i-layers"></use></svg></span>
+                    <div>
+                      <h2>Entidades</h2>
+                      <p>Estado actual de la flota</p>
+                    </div>
+                    <span class="card-head-badge" id="entities-total-badge">0</span>
+                  </header>
+                  <div class="entity-rows">
+                    <div class="entity-row">
+                      <span class="entity-label"><span class="entity-icon indigo"><svg class="icon"><use href="#i-truck"></use></svg></span>Total</span>
+                      <div class="entity-bar"><span id="bar-total" class="bar-fill indigo"></span></div>
+                      <strong id="kpi-total">0</strong>
+                    </div>
+                    <div class="entity-row">
+                      <span class="entity-label"><span class="entity-icon green"><svg class="icon"><use href="#i-gauge"></use></svg></span>Circulando</span>
+                      <div class="entity-bar"><span id="bar-moving" class="bar-fill green"></span></div>
+                      <strong id="kpi-moving">0</strong>
+                    </div>
+                    <div class="entity-row">
+                      <span class="entity-label"><span class="entity-icon orange"><svg class="icon"><use href="#i-pin"></use></svg></span>Detenidos</span>
+                      <div class="entity-bar"><span id="bar-idle" class="bar-fill orange"></span></div>
+                      <strong id="kpi-idle">0</strong>
+                    </div>
+                  </div>
+                  <p class="entities-note" id="entities-stale-note"></p>
+                </article>
+
+                <article class="card chart-card">
+                  <header class="card-head">
+                    <span class="card-icon green"><svg class="icon"><use href="#i-gauge"></use></svg></span>
+                    <div>
+                      <h2>Velocidad en circulación</h2>
+                      <p id="velocity-summary">—</p>
+                    </div>
+                  </header>
+                  <div id="velocity-bars" class="bar-list"></div>
+                </article>
+
+                <article class="card chart-card">
+                  <header class="card-head">
+                    <span class="card-icon orange"><svg class="icon"><use href="#i-clock"></use></svg></span>
+                    <div>
+                      <h2>Frescura de reportes</h2>
+                      <p>Antigüedad de la última señal</p>
+                    </div>
+                  </header>
+                  <div id="freshness-bars" class="bar-list"></div>
+                </article>
+              </div>
+
+              <div class="insights-grid">
+                <article class="card table-card">
+                  <header class="card-head">
+                    <span class="card-icon red"><svg class="icon"><use href="#i-clock"></use></svg></span>
+                    <div>
+                      <h2>Hace más tiempo sin reportar</h2>
+                      <p>Las 8 entidades con el último reporte más antiguo</p>
+                    </div>
+                    <button id="stale-download" class="icon-button card-download" type="button" aria-label="Descargar tabla en CSV" title="Descargar en CSV">
+                      <svg class="icon"><use href="#i-download"></use></svg>
+                    </button>
+                  </header>
+                  <div class="mini-table-wrap">
+                    <table class="mini-table">
+                      <thead>
+                        <tr>
+                          <th>Entidad</th>
+                          <th>Conductor</th>
+                          <th>Última señal</th>
+                          <th>Estado</th>
+                          <th class="cell-action">Ver</th>
+                        </tr>
+                      </thead>
+                      <tbody id="stale-table-body"></tbody>
+                    </table>
+                  </div>
+                </article>
+
+                <article class="card list-card">
+                  <header class="card-head">
+                    <span class="card-icon green"><svg class="icon"><use href="#i-gauge"></use></svg></span>
+                    <div>
+                      <h2>Mayor velocidad</h2>
+                      <p>Entidades circulando ahora</p>
+                    </div>
+                    <button id="fast-download" class="icon-button card-download" type="button" aria-label="Descargar ranking en CSV" title="Descargar en CSV">
+                      <svg class="icon"><use href="#i-download"></use></svg>
+                    </button>
+                  </header>
+                  <ol id="fast-list" class="rank-list"></ol>
+                </article>
+              </div>
+
+              <article class="card events-card">
+                <header class="card-head">
+                  <span class="card-icon indigo"><svg class="icon"><use href="#i-activity"></use></svg></span>
+                  <div>
+                    <h2>Eventos de la flota</h2>
+                    <p id="events-summary">—</p>
+                  </div>
+                  <button id="events-help" class="secondary-button compact card-action" type="button">
+                    <svg class="icon"><use href="#i-help"></use></svg>
+                    <span>Catálogo de eventos</span>
+                  </button>
+                </header>
+                <div class="events-body">
+                  <div>
+                    <h3 class="events-subtitle">Códigos en el último reporte</h3>
+                    <div id="event-bars" class="bar-list events-bars"></div>
+                  </div>
+                  <aside class="cadence-panel">
+                    <h3 class="events-subtitle">Frecuencia de reporte de referencia</h3>
+                    <ul id="events-cadence" class="cadence-list"></ul>
+                    <p class="cadence-note">Valores de referencia de la demo. Pueden variar según la configuración de cada equipo.</p>
+                  </aside>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ÚLTIMAS POSICIONES -->
+          <section class="view view-posiciones" data-view-panel="posiciones" aria-label="Últimas posiciones">
+            <h2 id="results-title" class="sr-only">Resultados</h2>
+            <span id="result-count" class="sr-only" aria-live="polite">—</span>
+            <div class="pos-toolbar">
+              <div class="search-box">
+                <svg class="icon search-icon"><use href="#i-search"></use></svg>
+                <input id="search-input" type="search" placeholder="Ingrese vehículo o conductor" autocomplete="off" spellcheck="false" aria-label="Buscar vehículo o conductor">
+                <button id="search-clear" class="toolbar-icon-button" type="button" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" hidden>
+                  <svg class="icon"><use href="#i-close"></use></svg>
+                </button>
+              </div>
+
+              <div class="pos-toolbar-group">
+                <div class="filter-wrap">
+                  <button id="filter-toggle" class="toolbar-chip" type="button" aria-expanded="false" aria-controls="filter-popover" title="Filtrar entidades">
+                    <svg class="icon"><use href="#i-filter"></use></svg>
+                    <span class="toolbar-chip-label">Filtros</span>
+                    <span id="filter-toggle-count" class="chip-count" hidden>0</span>
+                  </button>
+                  <div id="filter-popover" class="filter-popover" hidden>
+                    <p class="filter-popover-title">Estado de la entidad</p>
+                    <div class="filter-options" role="group" aria-label="Filtrar por estado">
+                      <button type="button" class="filter-option is-active" data-filter="all">Todos <span id="count-filter-all">0</span></button>
+                      <button type="button" class="filter-option" data-filter="moving"><span class="legend-dot moving"></span>Circulando <span id="count-filter-moving">0</span></button>
+                      <button type="button" class="filter-option" data-filter="idle"><span class="legend-dot idle"></span>Detenidos <span id="count-filter-idle">0</span></button>
+                      <button type="button" class="filter-option" data-filter="stale"><span class="legend-dot stale"></span>Sin reportar +1 h <span id="count-filter-stale">0</span></button>
+                    </div>
+                    <label class="filter-check" for="only-located">
+                      <input id="only-located" type="checkbox">
+                      <span>Solo entidades con ubicación</span>
+                    </label>
+                    <button id="filters-reset" class="filter-reset" type="button">Restablecer filtros</button>
+                  </div>
+                </div>
+
+                <label class="toolbar-select" for="map-type" title="Tipo de mapa">
+                  <svg class="icon"><use href="#i-layers"></use></svg>
+                  <select id="map-type" aria-label="Tipo de mapa">
+                    <option value="standard">Estándar</option>
+                    <option value="satellite">Satélite híbrido</option>
+                    <option value="topo">Topográfico</option>
+                    <option value="dark">Oscuro</option>
+                    <option value="light">Claro</option>
+                  </select>
+                </label>
+
+                <button id="map-fit" class="toolbar-chip" type="button" title="Ajustar el mapa a los resultados">
+                  <svg class="icon"><use href="#i-fit"></use></svg>
+                  <span class="toolbar-chip-label">Ajustar</span>
+                </button>
+
+                <div id="auto-refresh-controls" class="auto-refresh-controls" hidden>
+                  <label class="auto-refresh-toggle" for="auto-refresh-toggle">
+                    <input id="auto-refresh-toggle" type="checkbox">
+                    <span>Auto</span>
+                  </label>
+                  <select id="auto-refresh-interval" aria-label="Intervalo de actualización automática">
+                    <option value="15000">15 s</option>
+                    <option value="30000" selected>30 s</option>
+                    <option value="60000">60 s</option>
+                    <option value="120000">120 s</option>
+                  </select>
+                  <span id="auto-refresh-status" class="auto-refresh-status">Manual</span>
+                </div>
+
+                <button id="positions-refresh" class="toolbar-chip" type="button" title="Actualizar últimas posiciones">
+                  <svg class="icon"><use href="#i-refresh"></use></svg>
+                  <span class="toolbar-chip-label">Actualizar</span>
+                </button>
+
+                <button id="download-csv" class="toolbar-chip" type="button" title="Descargar la tabla filtrada en CSV" aria-label="Descargar la tabla filtrada en CSV">
+                  <svg class="icon"><use href="#i-download"></use></svg>
+                  <span class="toolbar-chip-label">CSV</span>
+                </button>
+
+                <div id="view-switch" class="view-switch" role="tablist" aria-label="Vista de resultados" hidden>
+                  <button type="button" class="view-tab is-active" data-view="map" role="tab" aria-selected="true">Mapa</button>
+                  <button type="button" class="view-tab" data-view="table" role="tab" aria-selected="false">Tabla</button>
+                </div>
+
+                <button id="entities-toggle" class="toolbar-chip" type="button" aria-pressed="false" title="Mostrar u ocultar entidades">
+                  <svg class="icon"><use href="#i-users"></use></svg>
+                  <span class="toolbar-chip-label">Entidades</span>
+                  <span id="entities-toggle-count" class="chip-count">0</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="pos-stage">
+              <div id="results-container" class="results-container">
+                <div id="results-empty" class="empty-state">
+                  <div class="empty-icon"><svg class="icon"><use href="#i-map"></use></svg></div>
+                  <h3>Todavía no hay posiciones cargadas</h3>
+                  <p>Cargá la última posición de la flota de ejemplo o armá una consulta histórica.</p>
+                  <div class="empty-actions">
+                    <button id="positions-load" class="primary-button compact" type="button">
+                      <svg class="icon"><use href="#i-refresh"></use></svg>
+                      <span>Cargar últimas posiciones</span>
+                    </button>
+                    <button id="positions-go-consulta" class="secondary-button compact" type="button">Ir a consulta</button>
+                  </div>
+                </div>
+
+                <div id="map-view" class="map-view" hidden>
+                  <div id="trajectory-panel" class="trajectory-panel" hidden>
+                    <div class="trajectory-head">
+                      <div class="trajectory-heading">
+                        <strong id="trajectory-title">Trayectoria</strong>
+                        <span id="trajectory-summary" class="trajectory-summary"></span>
+                      </div>
+                      <button id="trajectory-clear" class="trajectory-clear" type="button">Limpiar traza</button>
+                    </div>
+                    <form id="trajectory-form" class="trajectory-form">
+                      <label>Desde <input id="trajectory-from" type="datetime-local" step="1" required></label>
+                      <label>Hasta <input id="trajectory-to" type="datetime-local" step="1" required></label>
+                      <div class="trajectory-presets" role="group" aria-label="Rangos rápidos">
+                        <button type="button" data-hours="6">6 h</button>
+                        <button type="button" data-hours="24">24 h</button>
+                        <button type="button" data-hours="48">48 h</button>
+                      </div>
+                      <button id="trajectory-submit" type="submit" class="trajectory-submit">Ver trayectoria</button>
+                    </form>
+                  </div>
+                  <div id="map" class="map-canvas" role="application" aria-label="Mapa de posiciones de vehículos"></div>
+                  <p id="map-fallback" class="map-fallback" hidden></p>
+                  <div class="map-legend">
+                    <span class="legend-item"><span class="legend-dot moving"></span> En movimiento</span>
+                    <span class="legend-item"><span class="legend-dot idle"></span> Detenido</span>
+                    <span class="legend-item"><span class="legend-dot stale"></span> Sin reportar +1 h</span>
+                    <span id="map-points-count" class="map-points"></span>
+                  </div>
+                </div>
+
+                <div id="table-view" class="table-view" hidden></div>
+              </div>
+
+              <div id="status-message" class="status-message" role="status">
+                <span class="status-icon" aria-hidden="true">i</span>
+                <p>Consultá última posición para ver los datos de la flota.</p>
+              </div>
+
+              <aside id="entities-drawer" class="entities-drawer" aria-label="Entidades" aria-hidden="true">
+                <header class="drawer-head">
+                  <div>
+                    <h2>Entidades</h2>
+                    <p id="entities-drawer-sub">0 vehículos</p>
+                  </div>
+                  <button id="entities-close" class="icon-button" type="button" aria-label="Cerrar entidades" title="Cerrar">
+                    <svg class="icon"><use href="#i-close"></use></svg>
+                  </button>
+                </header>
+                <div id="entities-list" class="entities-list"></div>
+              </aside>
+            </div>
+
+            <footer class="pos-bottombar">
+              <div class="bottom-status">
+                <span class="bottom-clock"><svg class="icon"><use href="#i-clock"></use></svg></span>
+                <strong id="bottom-title">Últimas Posiciones</strong>
+                <span id="bottom-time">--:--</span>
+                <span id="bottom-summary" class="bottom-summary"></span>
+              </div>
+              <div class="bottom-actions">
+                <div class="quick-search">
+                  <svg class="icon"><use href="#i-search"></use></svg>
+                  <input id="quick-search" type="search" placeholder="Búsqueda rápida" aria-label="Búsqueda rápida" autocomplete="off" spellcheck="false">
+                </div>
+                <button id="bottom-fit" class="bottom-icon" type="button" title="Ajustar vista" aria-label="Ajustar vista">
+                  <svg class="icon"><use href="#i-fit"></use></svg>
+                </button>
+                <button id="bottom-entities" class="bottom-icon" type="button" title="Entidades" aria-label="Mostrar entidades">
+                  <svg class="icon"><use href="#i-users"></use></svg>
+                </button>
+                <button id="bottom-table" class="bottom-icon" type="button" title="Alternar mapa y tabla" aria-label="Alternar mapa y tabla">
+                  <svg class="icon"><use href="#i-table"></use></svg>
+                </button>
+              </div>
+            </footer>
+          </section>
+
+          <!-- CONSULTA -->
+          <section class="view view-consulta" data-view-panel="consulta" aria-labelledby="consulta-title" hidden>
+            <div class="page-heading">
+              <div class="page-title-row">
+                <span class="page-title-icon"><svg class="icon"><use href="#i-search"></use></svg></span>
+                <h1>Consulta de posiciones</h1>
+              </div>
+              <p class="page-subtitle">Consultá la última posición de la flota de ejemplo o el histórico de posiciones de un móvil.</p>
+            </div>
+
+            <div class="consulta-grid">
+              <section class="card query-card">
+                <header class="card-banner">
+                  <div class="banner-title">
+                    <svg class="icon"><use href="#i-search"></use></svg>
+                    <h2 id="consulta-title">Consulta de posiciones</h2>
+                  </div>
+                  <button id="consulta-help" class="banner-help" type="button" title="Ayuda" aria-label="Ayuda">?</button>
+                </header>
+                <div class="card-body">
+                  <form id="query-form" class="query-form">
+                    <div class="form-section">
+                      <label class="field-label" for="operation">Operación</label>
+                      <select id="operation"></select>
+                      <p id="operation-description" class="helper"></p>
+                      <div id="operation-availability" class="operation-availability" role="status"></div>
+                      <p id="operation-hint" class="operation-hint"></p>
+                      <div id="history-helper" class="history-helper" hidden>
+                        <div class="quick-range">
+                          <span class="quick-range-label">Rango rápido</span>
+                          <div class="quick-range-buttons" role="group" aria-label="Rangos rápidos de histórico">
+                            <button type="button" data-history-hours="6">Últimas 6 h</button>
+                            <button type="button" data-history-hours="24">Últimas 24 h</button>
+                            <button type="button" data-history-hours="48">Últimas 48 h</button>
+                          </div>
+                        </div>
+                        <label class="quick-vehicle" for="vehiculo-quick-select">
+                          <span class="quick-range-label">Vehículo de la última posición</span>
+                          <select id="vehiculo-quick-select">
+                            <option value="">Sin datos de última posición</option>
+                          </select>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="form-section">
+                      <div class="section-label">Filtros de la consulta</div>
+                      <div id="request-fields" class="request-fields"></div>
+                    </div>
+
+                    <div id="query-feedback" class="query-feedback" role="alert" hidden></div>
+
+                    <div class="form-actions">
+                      <button id="reset-button" class="secondary-button" type="button">
+                        <svg class="icon"><use href="#i-eraser"></use></svg>
+                        <span>Limpiar</span>
+                      </button>
+                      <button id="submit-button" class="primary-button" type="submit">
+                        <svg class="icon"><use href="#i-search"></use></svg>
+                        <span class="btn-label">Consultar datos</span>
+                      </button>
+                    </div>
+                  </form>
+
+                  <details class="schema-details">
+                    <summary>Ver campos del esquema</summary>
+                    <div id="schema-summary"></div>
+                  </details>
+                </div>
+              </section>
+
+              <aside class="consulta-side">
+                <section class="card side-card">
+                  <header class="card-head compact">
+                    <span class="card-icon indigo"><svg class="icon"><use href="#i-server"></use></svg></span>
+                    <div>
+                      <h2>API simulada</h2>
+                      <p>Respuestas en el navegador</p>
+                    </div>
+                  </header>
+                  <div class="side-card-body">
+                    <label class="base-url">
+                      <span>Base de la API (referencia)</span>
+                      <input id="base-url" type="url" value="https://api.pulsoflota.example/flota" autocomplete="url" spellcheck="false">
+                    </label>
+                    <p class="privacy-note">
+                      <svg class="icon"><use href="#i-lock"></use></svg>
+                      <span>Las respuestas se generan en el navegador con datos ficticios. No se envía ninguna solicitud ni se requiere ninguna credencial.</span>
+                    </p>
+                  </div>
+                </section>
+
+                <section class="card side-card">
+                  <header class="card-head compact">
+                    <span class="card-icon green"><svg class="icon"><use href="#i-check"></use></svg></span>
+                    <div>
+                      <h2>Operaciones de la demo</h2>
+                      <p>Disponibilidad simulada</p>
+                    </div>
+                  </header>
+                  <div class="side-card-body">
+                    <ul id="proxy-status-list"></ul>
+                  </div>
+                </section>
+
+                <section class="card side-card tips-card">
+                  <header class="card-head compact">
+                    <span class="card-icon orange"><svg class="icon"><use href="#i-info"></use></svg></span>
+                    <div>
+                      <h2>Cómo usar</h2>
+                      <p>Flujo recomendado</p>
+                    </div>
+                  </header>
+                  <div class="side-card-body">
+                    <ol class="tips-list">
+                      <li>Elegí <strong>Última posición</strong> y consultá para cargar la flota de ejemplo.</li>
+                      <li>Revisá los <strong>Indicadores</strong> y abrí <strong>Últimas posiciones</strong> para buscar, filtrar y ver trayectorias.</li>
+                      <li>Usá <strong>Posiciones</strong> para el histórico de un móvil (hasta 48 h).</li>
+                    </ol>
+                  </div>
+                </section>
+              </aside>
+            </div>
+            <p class="results-footnote">Demo estática: las posiciones, trayectorias y eventos se generan en el navegador con datos ficticios. El mapa usa mosaicos en línea según el tipo elegido (requiere internet).</p>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="help-modal" class="modal-backdrop" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="help-title">
+        <header class="modal-head">
+          <div class="modal-title">
+            <span class="card-icon indigo"><svg class="icon"><use href="#i-help"></use></svg></span>
+            <div>
+              <h2 id="help-title">Ayuda rápida</h2>
+              <p>PulsoFlota · demo estática</p>
+            </div>
+          </div>
+          <button id="help-close" class="icon-button" type="button" aria-label="Cerrar ayuda" title="Cerrar">
+            <svg class="icon"><use href="#i-close"></use></svg>
+          </button>
+        </header>
+        <div class="modal-body">
+          <div class="help-grid">
+            <section>
+              <h3>Vistas</h3>
+              <ul>
+                <li><strong>Indicadores:</strong> resumen de la flota con entidades, velocidades y frescura de reportes.</li>
+                <li><strong>Últimas posiciones:</strong> mapa y tabla con búsqueda, filtros, entidades y trayectorias.</li>
+                <li><strong>Consulta de posiciones:</strong> última posición o histórico por móvil de hasta 48 horas.</li>
+              </ul>
+            </section>
+            <section>
+              <h3>Mapa</h3>
+              <ul>
+                <li>Usá la barra superior para buscar por móvil o conductor y filtrar por estado.</li>
+                <li>El botón <strong>Entidades</strong> abre el listado lateral; desde ahí podés ubicar un móvil en el mapa.</li>
+                <li>En el popup de cada marcador o en la tabla podés abrir la <strong>trayectoria</strong>.</li>
+                <li>El tipo de mapa, el tema y el menú lateral se recuerdan en este navegador.</li>
+              </ul>
+            </section>
+            <section>
+              <h3>Atajos de teclado</h3>
+              <dl class="shortcut-list">
+                <div><dt><kbd>R</kbd></dt><dd>Actualizar últimas posiciones</dd></div>
+                <div><dt><kbd>/</kbd></dt><dd>Buscar vehículo o conductor</dd></div>
+                <div><dt><kbd>T</kbd></dt><dd>Cambiar entre tema claro y oscuro</dd></div>
+                <div><dt><kbd>Esc</kbd></dt><dd>Cerrar paneles y ventanas</dd></div>
+              </dl>
+            </section>
+            <section>
+              <h3>Datos y privacidad</h3>
+              <p>Esta demo funciona enteramente en tu navegador. La flota, los conductores, las patentes, los anexos y las ubicaciones son ficticios y se generan al abrir la página. No se envía información a ningún servidor; solo los mosaicos del mapa se descargan de proveedores en línea.</p>
+            </section>
+          </div>
+
+          <section class="help-events" aria-labelledby="help-events-title">
+            <div class="help-events-head">
+              <div>
+                <h3 id="help-events-title">Eventos</h3>
+                <p>Códigos del campo <code>evento</code> y su significado. La leyenda oficial proviene de la documentación pública del proveedor de rastreo; los códigos marcados como <em>sin leyenda</em> se incluyen en la demo pero el proveedor no los documenta públicamente.</p>
+              </div>
+              <label class="event-search-field">
+                <svg class="icon"><use href="#i-search"></use></svg>
+                <input id="event-search" type="search" placeholder="Buscar código o significado…" autocomplete="off" aria-label="Buscar evento" spellcheck="false">
+              </label>
+            </div>
+            <p class="event-count" id="event-count" aria-live="polite"></p>
+            <div class="event-table-wrap">
+              <table class="event-table event-catalog-table">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Significado</th>
+                    <th>Categoría</th>
+                  </tr>
+                </thead>
+                <tbody id="event-table-body"></tbody>
+              </table>
+              <p id="event-empty" class="event-empty" hidden>No hay códigos que coincidan con la búsqueda.</p>
+            </div>
+            <h3 class="help-events-subtitle">Frecuencia de reporte de referencia</h3>
+            <p>Periodicidad con la que reportan los equipos según el estado del vehículo:</p>
+            <div class="event-table-wrap">
+              <table class="event-table cadence-table">
+                <thead>
+                  <tr>
+                    <th>Estado</th>
+                    <th>Evento</th>
+                    <th>Cadencia de referencia</th>
+                  </tr>
+                </thead>
+                <tbody id="cadence-body"></tbody>
+              </table>
+            </div>
+            <p class="cadence-note">Valores de referencia de la demo. Un evento <code>84</code> (pérdida de energía) explica los equipos que dejan de reportar; al volver la energía llega el evento <code>88</code>.</p>
+          </section>
+        </div>
+        <footer class="modal-foot">
+          <button id="help-done" class="primary-button compact" type="button">Entendido</button>
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>

@@ -408,6 +408,29 @@
 /* Galerías en las páginas de proyecto */
 .shots-note { color: var(--muted); font-size: 0.875rem; margin: 16px 0 0; }
 
+/* Galería claro/oscuro de PulsoFlota */
+.case-gallery { margin-top: clamp(56px, 8vw, 96px); }
+.case-gallery > p { max-width: 65ch; color: var(--muted); }
+.case-gallery-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 3vw, 32px); align-items: start; margin-top: clamp(20px, 3vw, 28px);
+}
+.case-gallery-grid figure { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
+.case-gallery-grid .device-browser { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.case-gallery-grid .device-browser .bar { padding: 10px 14px; }
+.case-gallery-grid img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.case-gallery-grid figcaption {
+  padding: 16px 18px 18px; border-top: 1px solid var(--line);
+  color: var(--muted); font-size: 0.9375rem; line-height: 1.45;
+}
+.case-gallery-grid figcaption strong {
+  display: block; margin-bottom: 4px; color: var(--ink);
+  font: 650 1.0625rem/1.25 var(--display); letter-spacing: -0.01em;
+}
+@media (max-width: 860px) {
+  .case-gallery-grid { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 720px) {
   .project-media { height: 260px; padding: 20px 20px 0; }
 }

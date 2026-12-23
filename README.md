@@ -3,9 +3,10 @@
 Página estática (sin build) publicada con GitHub Pages: desarrollo de apps y soluciones a medida.
 
 - `index.html`: portada general (proyectos, servicios, cómo trabajo, contacto).
-- `app-casa.html`, `alterna.html`, `rutanexo.html`, `turnos.html`, `asistente-ia.html`, `stock.html` y `bot-whatsapp.html`: detalle de cada proyecto.
-- `demos/turnos/`, `demos/asistente/`, `demos/stock/`, `demos/whatsapp/` y `demos/rutanexo/`: demos que se pueden probar en el navegador, sin servidor.
+- `app-casa.html`, `alterna.html`, `rutanexo.html`, `turnos.html`, `asistente-ia.html`, `stock.html`, `bot-whatsapp.html` y `pulsoflota.html`: detalle de cada proyecto.
+- `demos/turnos/`, `demos/asistente/`, `demos/stock/`, `demos/whatsapp/`, `demos/rutanexo/` y `demos/pulsoflota/`: demos que se pueden probar en el navegador, sin servidor.
 - `demos/rutanexo/`: simulación de captura móvil y panel administrativo con datos ficticios; no conecta a la app productiva ni almacena documentos.
+- `demos/pulsoflota/`: panel de monitoreo de flota con datos ficticios; intercepta las consultas en el navegador y las responde con una flota simulada, sin credenciales ni conexión con la app real. Es multiarchivo (`index.html`, `styles.css`, `app.js`, `demo.js`, `flota-schema.json` y Leaflet en `vendor/`).
 - `styles.css`: estilos compartidos.
 - `motion.js`: animaciones (entradas al hacer scroll, título por palabras, barra de progreso y profundidad 3D ligera de teléfonos y tarjetas). Si el sistema pide menos movimiento, no anima nada.
 - `portfolio.js`: filtros de proyectos, modales, navegación móvil, validación del formulario de correo, cursor fino y partículas ligeras del hero.
