@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Demo estática de Cochera: reserva de vehículos de la empresa con disponibilidad, aprobaciones, agenda, retiro y devolución con kilometraje. Datos ficticios.">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" href="data:,">
+    <title>Cochera | Reserva de vehículos de la empresa · demo</title>
+    <style>
+      @view-transition { navigation: auto; }
+      @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+    </style>
+    <script>
+      try {
+        if (localStorage.getItem("cochera.theme") === "dark") document.documentElement.dataset.theme = "dark";
+      } catch (error) {}
+    </script>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.8h17M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-calendar-plus" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.8h17M8 3v4M16 3v4M12 12.6v4.8M9.6 15h4.8"/></symbol>
+      <symbol id="i-calendar-check" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.8h17M8 3v4M16 3v4m-8 7.3 2.3 2.3 4.2-4.4"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20"/><circle cx="4.5" cy="6.5" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17.5" r="1" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 16v-3.2l1.7-4.3A2 2 0 0 1 7.6 7.2h8.8a2 2 0 0 1 1.9 1.3L20 12.8V16"/><path d="M3.5 16h17v1.8a1 1 0 0 1-1 1H18a1 1 0 0 1-1-1V17H7v.8a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1V16Z"/><path d="M5.5 12.8h13"/><circle cx="7.5" cy="14.6" r=".6" fill="currentColor" stroke="none"/><circle cx="16.5" cy="14.6" r=".6" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2.8 7h11.4v9.5H2.8zM14.2 10.2h3.6l3 3.1v3.2h-6.6"/><circle cx="7" cy="17.8" r="1.9"/><circle cx="17.4" cy="17.8" r="1.9"/></symbol>
+      <symbol id="i-van" viewBox="0 0 24 24"><path d="M3 16.5V8.2A1.7 1.7 0 0 1 4.7 6.5h10.6l5.7 5.6v4.4"/><path d="M3 12.7h18M9.5 6.5v6.2"/><circle cx="7.2" cy="17.4" r="1.9"/><circle cx="17" cy="17.4" r="1.9"/></symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.2 2.6 2.6 5-5.3"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.4 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.6 12 21 12 21Z"/><circle cx="12" cy="10.3" r="2.2"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.2 21 19.5H3L12 4.2Z"/><path d="M12 10v4.2"/><circle cx="12" cy="16.8" r=".7" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19.5 6v5.6c0 4.3-3 7.6-7.5 9.2-4.5-1.6-7.5-4.9-7.5-9.2V6L12 3.2Z"/><path d="m8.8 12 2.3 2.3 4.2-4.4"/></symbol>
+      <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.2 17.5a9 9 0 1 1 15.6 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13.5" r="1.4"/></symbol>
+      <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h5A1.5 1.5 0 0 1 13 5.5V20M3.5 20h11"/><path d="M13 9h2.5a1.5 1.5 0 0 1 1.5 1.5v5.2a1.5 1.5 0 0 0 3 0V9.5L17.5 7"/><path d="M5 10h8"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.5-3.3 2.7-5.3 6-5.3s5.5 2 6 5.3"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.5c2 .5 3.1 2.2 3.5 4.5"/></symbol>
+      <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.5 6.3a4 4 0 0 0-5.2 5.2L4 16.8 7.2 20l5.3-5.3a4 4 0 0 0 5.2-5.2l-2.4 2.4-2.6-.5-.5-2.6 2.3-2.5Z"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.7" r=".7" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.6"/><path d="m10.6 12.4 8-8M16 7l2.4 2.4M13.4 9.6l1.8 1.8"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V4M5.5 5h11.2l-1.9 3.7 1.9 3.8H5.5"/></symbol>
+      <symbol id="i-switch" viewBox="0 0 24 24"><path d="M4 8h14M14.5 4.5 18 8l-3.5 3.5M20 16H6M9.5 12.5 6 16l3.5 3.5"/></symbol>
+      <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4L4.5 8.8"/><path d="M4.5 4.5v4.3h4.3"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.9 2.1c-.9.6-1.5 1.1-1.5 2.1"/><circle cx="12" cy="17" r=".7" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.2 14.3A8.5 8.5 0 0 1 9.7 3.8 8.5 8.5 0 1 0 20.2 14.3Z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3.5h8l4.5 4.5v12.5H6z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h6"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4.5H5.5v15H10M14.5 8l4 4-4 4M18.5 12H9"/></symbol>
+    </svg>
+
+    <div class="app-shell" id="app-shell">
+      <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+      <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">C</div>
+          <div class="brand-text">
+            <strong>COCHERA</strong>
+            <span>Vehículos de la empresa · demo</span>
+          </div>
+        </div>
+        <nav class="sidebar-nav" id="sidebar-nav" aria-label="Secciones"></nav>
+        <div class="sidebar-footer">
+          <div class="sidebar-connection">
+            <span class="conn-dot" aria-hidden="true"></span>
+            <div>
+              <strong>Demo estática</strong>
+              <span>Datos ficticios en tu navegador</span>
+            </div>
+          </div>
+          <button class="sidebar-help" id="sidebar-help" type="button" title="Ayuda y datos de la demo">
+            <svg class="icon"><use href="#i-help"></use></svg>
+            <span>Ayuda y datos de la demo</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <header class="topbar">
+          <button id="sidebar-toggle" class="icon-button" type="button" aria-label="Mostrar u ocultar menú" title="Menú">
+            <svg class="icon"><use href="#i-menu"></use></svg>
+          </button>
+          <button id="context-pill" class="context-pill" type="button" title="Ver vehículos de la flota">
+            <span class="context-icon"><svg class="icon"><use href="#i-car"></use></svg></span>
+            <span class="context-copy">
+              <strong>Grupo Litoral · Flota interna</strong>
+              <small>10 vehículos · 6 personas · demo</small>
+            </span>
+            <svg class="icon context-chevron"><use href="#i-chevron"></use></svg>
+          </button>
+          <div class="topbar-spacer"></div>
+          <div class="topbar-actions">
+            <span class="demo-clock" title="Hora simulada de la demo: no avanza">
+              <svg class="icon"><use href="#i-clock"></use></svg>
+              <span class="demo-clock-copy"><small>Hora demo</small><strong id="demo-clock-time">09:40</strong></span>
+              <span class="demo-clock-date" id="demo-clock-date">mié 23/12</span>
+            </span>
+            <div class="user-menu">
+              <button id="user-switcher" class="user-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="user-popover" title="Cambiar de usuario">
+                <span class="avatar" id="user-avatar">MO</span>
+                <span class="user-button-copy">
+                  <strong id="user-name">Mariana Ocampo</strong>
+                  <small id="user-role">Administración de flota</small>
+                </span>
+                <svg class="icon user-button-chevron"><use href="#i-chevron"></use></svg>
+              </button>
+              <div id="user-popover" class="user-popover" role="menu" aria-label="Cambiar de usuario" hidden></div>
+            </div>
+            <button id="theme-toggle" class="icon-button" type="button" aria-label="Cambiar tema" title="Cambiar entre tema claro y oscuro">
+              <svg class="icon"><use href="#i-moon"></use></svg>
+            </button>
+            <button id="help-open" class="icon-button" type="button" aria-label="Ayuda" title="Ayuda y datos de la demo">
+              <svg class="icon"><use href="#i-help"></use></svg>
+            </button>
+          </div>
+        </header>
+
+        <main class="content" id="content">
+          <!-- RESUMEN -->
+          <section class="view" id="view-resumen" data-view-panel="resumen" aria-labelledby="resumen-title" hidden>
+            <div class="view-inner">
+              <div class="page-heading">
+                <div class="page-title-row">
+                  <span class="page-title-icon"><svg class="icon"><use href="#i-grid"></use></svg></span>
+                  <h1 id="resumen-title">Resumen</h1>
+                </div>
+                <p class="page-subtitle" id="resumen-subtitle">Resumen operativo de la flota de Grupo Litoral.</p>
+              </div>
+              <div class="inline-alert" id="resumen-alert" role="alert" hidden></div>
+              <div class="kpi-grid" id="resumen-kpis"></div>
+              <div class="resumen-grid">
+                <section class="card movimientos-card" aria-labelledby="movimientos-title">
+                  <header class="card-head">
+                    <span class="card-icon indigo"><svg class="icon"><use href="#i-list"></use></svg></span>
+                    <div>
+                      <h2 id="movimientos-title">Movimientos de hoy</h2>
+                      <p id="movimientos-sub">Reservas del día ordenadas por horario</p>
+                    </div>
+                    <button class="secondary-button compact card-head-action" type="button" data-action="go" data-view="agenda">Ver agenda</button>
+                  </header>
+                  <div id="resumen-movimientos" class="card-body-flush"></div>
+                </section>
+                <div class="resumen-side" id="resumen-side"></div>
+              </div>
+              <p class="results-footnote">Demo estática: la empresa, las personas, los vehículos, las patentes y las reservas son ficticios. La información se guarda solo en este navegador.</p>
+            </div>
+          </section>
+
+          <!-- RESERVAR -->
+          <section class="view" id="view-reservar" data-view-panel="reservar" aria-labelledby="reservar-title" hidden>
+            <div class="view-inner">
+              <div class="page-heading">
+                <div class="page-title-row">
+                  <span class="page-title-icon"><svg class="icon"><use href="#i-calendar-plus"></use></svg></span>
+                  <h1 id="reservar-title">Reservar</h1>
+                </div>
+                <p class="page-subtitle">Elegí vehículo, día y horario. La disponibilidad se calcula al instante con las reservas de la demo.</p>
+              </div>
+              <div class="reserve-grid">
+                <form class="card reserve-form" id="reserve-form" novalidate>
+                  <header class="card-head">
+                    <span class="card-icon indigo"><svg class="icon"><use href="#i-calendar-plus"></use></svg></span>
+                    <div>
+                      <h2>Nueva reserva</h2>
+                      <p id="reserve-form-sub">Reservás como Mariana Ocampo</p>
+                    </div>
+                  </header>
+                  <div class="reserve-body">
+                    <div id="reserve-alert" class="inline-alert" role="alert" hidden></div>
+                    <div class="field-grid field-grid-3">
+                      <label class="field">
+                        <span>Fecha</span>
+                        <input id="res-date" type="date" required>
+                      </label>
+                      <label class="field">
+                        <span>Hora de inicio</span>
+                        <select id="res-start" required></select>
+                      </label>
+                      <label class="field">
+                        <span>Hora de fin</span>
+                        <select id="res-end" required></select>
+                      </label>
+                    </div>
+                    <div class="field-head">
+                      <div>
+                        <h3>Vehículo</h3>
+                        <p id="res-avail-caption">Disponibilidad para el horario elegido</p>
+                      </div>
+                    </div>
+                    <div id="res-vehicles" class="vehicle-options" role="radiogroup" aria-label="Vehículo"></div>
+                    <div class="field-grid field-grid-2">
+                      <label class="field">
+                        <span>Motivo</span>
+                        <select id="res-reason" required>
+                          <option value="">Elegí un motivo…</option>
+                          <option value="Visita a cliente">Visita a cliente</option>
+                          <option value="Reunión externa">Reunión externa</option>
+                          <option value="Traslado de equipo">Traslado de equipo</option>
+                          <option value="Traslado de materiales">Traslado de materiales</option>
+                          <option value="Entrega o retiro de documentos">Entrega o retiro de documentos</option>
+                          <option value="Trámite administrativo">Trámite administrativo</option>
+                          <option value="Otro">Otro</option>
+                        </select>
+                      </label>
+                      <label class="field">
+                        <span>Destino o detalle <em>(opcional)</em></span>
+                        <input id="res-detail" type="text" maxlength="90" placeholder="Ej.: planta en Alvear, cliente, banco…" autocomplete="off">
+                      </label>
+                    </div>
+                    <p class="privacy-note">
+                      <svg class="icon"><use href="#i-shield"></use></svg>
+                      <span>Demo estática: no se envía ninguna solicitud. La reserva queda guardada solo en este navegador.</span>
+                    </p>
+                  </div>
+                  <footer class="reserve-foot">
+                    <button class="secondary-button" type="button" data-action="reserve-reset">Limpiar</button>
+                    <button class="primary-button" type="submit" id="res-submit">
+                      <svg class="icon"><use href="#i-calendar-check"></use></svg>
+                      <span id="res-submit-label">Confirmar reserva</span>
+                    </button>
+                  </footer>
+                </form>
+                <aside class="reserve-side" id="reserve-side" aria-label="Resumen y política"></aside>
+              </div>
+            </div>
+          </section>
+
+          <!-- AGENDA -->
+          <section class="view" id="view-agenda" data-view-panel="agenda" aria-labelledby="agenda-title" hidden>
+            <div class="view-inner">
+              <div class="page-heading page-heading-row">
+                <div>
+                  <div class="page-title-row">
+                    <span class="page-title-icon"><svg class="icon"><use href="#i-calendar"></use></svg></span>
+                    <h1 id="agenda-title">Agenda</h1>
+                  </div>
+                  <p class="page-subtitle" id="agenda-subtitle">Ocupación de la flota de 07:00 a 21:00.</p>
+                </div>
+                <div class="agenda-controls">
+                  <div class="date-nav" role="group" aria-label="Elegir día">
+                    <button class="icon-button bordered" id="agenda-prev" type="button" aria-label="Día anterior" title="Día anterior">
+                      <svg class="icon"><use href="#i-chevron-left"></use></svg>
+                    </button>
+                    <input id="agenda-date" type="date" aria-label="Fecha de la agenda">
+                    <button class="icon-button bordered" id="agenda-next" type="button" aria-label="Día siguiente" title="Día siguiente">
+                      <svg class="icon"><use href="#i-chevron-right"></use></svg>
+                    </button>
+                    <button class="secondary-button compact" id="agenda-today" type="button">Hoy</button>
+                  </div>
+                  <button class="primary-button compact" type="button" data-action="go" data-view="reservar">
+                    <svg class="icon"><use href="#i-plus"></use></svg>
+                    <span>Reservar</span>
+                  </button>
+                </div>
+              </div>
+              <section class="card agenda-card" aria-labelledby="agenda-grid-title">
+                <header class="agenda-toolbar">
+                  <div>
+                    <h2 id="agenda-grid-title">Flota por vehículo</h2>
+                    <p id="agenda-day-label">—</p>
+                  </div>
+                  <div class="chip-row" id="agenda-cats" role="group" aria-label="Filtrar por categoría"></div>
+                </header>
+                <div id="agenda-legend" class="agenda-legend"></div>
+                <div class="agenda-scroll" id="agenda-scroll" tabindex="0" aria-label="Línea de tiempo de reservas por vehículo"></div>
+              </section>
+              <section class="card agenda-day-card" aria-labelledby="agenda-list-title">
+                <header class="card-head">
+                  <span class="card-icon green"><svg class="icon"><use href="#i-list"></use></svg></span>
+                  <div>
+                    <h2 id="agenda-list-title">Reservas del día</h2>
+                    <p id="agenda-list-sub">—</p>
+                  </div>
+                </header>
+                <div id="agenda-list" class="card-body-flush"></div>
+              </section>
+            </div>
+          </section>
+
+          <!-- VEHÍCULOS -->
+          <section class="view" id="view-vehiculos" data-view-panel="vehiculos" aria-labelledby="vehiculos-title" hidden>
+            <div class="view-inner">
+              <div class="page-heading">
+                <div class="page-title-row">
+                  <span class="page-title-icon"><svg class="icon"><use href="#i-car"></use></svg></span>
+                  <h1 id="vehiculos-title">Vehículos</h1>
+                </div>
+                <p class="page-subtitle">Los 10 vehículos de la flota de Grupo Litoral. Las pick-ups, utilitarios y vans requieren aprobación para reservarse.</p>
+              </div>
+              <div class="card toolbar-card">
+                <div class="chip-row" id="veh-cats" role="group" aria-label="Filtrar por categoría"></div>
+                <div class="toolbar-right">
+                  <label class="select-field">
+                    <span class="sr-only">Filtrar por estado</span>
+                    <select id="veh-state">
+                      <option value="todos">Todos los estados</option>
+                      <option value="disponible">Disponibles ahora</option>
+                      <option value="en_uso">En uso</option>
+                      <option value="service">En service</option>
+                      <option value="aprobacion">Requieren aprobación</option>
+                    </select>
+                  </label>
+                  <label class="search-field">
+                    <svg class="icon"><use href="#i-search"></use></svg>
+                    <input id="veh-search" type="search" placeholder="Buscar por nombre o patente…" aria-label="Buscar vehículo" autocomplete="off" spellcheck="false">
+                  </label>
+                </div>
+              </div>
+              <p class="results-count" id="veh-count" aria-live="polite"></p>
+              <div class="vehicle-grid" id="veh-grid"></div>
+            </div>
+          </section>
+
+          <!-- RESERVAS -->
+          <section class="view" id="view-reservas" data-view-panel="reservas" aria-labelledby="reservas-title" hidden>
+            <div class="view-inner">
+              <div class="page-heading page-heading-row">
+                <div>
+                  <div class="page-title-row">
+                    <span class="page-title-icon"><svg class="icon"><use href="#i-list"></use></svg></span>
+                    <h1 id="reservas-title">Reservas</h1>
+                  </div>
+                  <p class="page-subtitle" id="reservas-subtitle">Todas las reservas de la flota.</p>
+                </div>
+                <button class="secondary-button" id="reservas-export" type="button" title="Exportar las reservas filtradas a CSV">
+                  <svg class="icon"><use href="#i-download"></use></svg>
+                  <span>Exportar CSV</span>
+                </button>
+              </div>
+              <section class="card reservas-card" aria-label="Listado de reservas">
+                <div class="reservas-toolbar">
+                  <div class="tabs" id="reservas-tabs" role="tablist" aria-label="Filtrar reservas"></div>
+                  <label class="search-field reservas-search">
+                    <svg class="icon"><use href="#i-search"></use></svg>
+                    <input id="reservas-search" type="search" placeholder="Buscar por vehículo, persona, motivo o código…" aria-label="Buscar reservas" autocomplete="off" spellcheck="false">
+                  </label>
+                </div>
+                <div id="reservas-list" class="card-body-flush"></div>
+              </section>
+              <p class="results-footnote">El CSV usa punto y coma como separador y se abre directamente en Excel o Planillas de Google.</p>
+            </div>
+          </section>
+
+          <!-- APROBACIONES -->
+          <section class="view" id="view-aprobaciones" data-view-panel="aprobaciones" aria-labelledby="aprobaciones-title" hidden>
+            <div class="view-inner">
+              <div class="page-heading">
+                <div class="page-title-row">
+                  <span class="page-title-icon"><svg class="icon"><use href="#i-check-circle"></use></svg></span>
+                  <h1 id="aprobaciones-title">Aprobaciones</h1>
+                </div>
+                <p class="page-subtitle">Solicitudes que necesitan una decisión de Administración de flota: vehículos especiales, más de 4 horas o fuera del horario de uso.</p>
+              </div>
+              <div class="approvals-grid">
+                <section class="card approvals-main" aria-labelledby="approvals-pending-title">
+                  <header class="card-head">
+                    <span class="card-icon orange"><svg class="icon"><use href="#i-clock"></use></svg></span>
+                    <div>
+                      <h2 id="approvals-pending-title">Pendientes</h2>
+                      <p id="approvals-pending-sub">—</p>
+                    </div>
+                    <span class="card-head-badge" id="approvals-count">0</span>
+                  </header>
+                  <div id="approvals-list" class="approvals-list"></div>
+                </section>
+                <aside class="approvals-side" id="approvals-side"></aside>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer class="bottombar">
+          <div class="bottom-status">
+            <span class="bottom-clock"><svg class="icon"><use href="#i-clock"></use></svg></span>
+            <strong>Cochera</strong>
+            <span id="bottom-time">Hora demo 09:40</span>
+            <span id="bottom-summary" class="bottom-summary"></span>
+          </div>
+          <div class="bottom-actions">
+            <button id="bottom-reserve" class="bottom-icon" type="button" title="Nueva reserva" aria-label="Nueva reserva">
+              <svg class="icon"><use href="#i-plus"></use></svg>
+            </button>
+            <button id="bottom-export" class="bottom-icon" type="button" title="Exportar reservas a CSV" aria-label="Exportar reservas a CSV">
+              <svg class="icon"><use href="#i-download"></use></svg>
+            </button>
+            <button id="bottom-reset" class="bottom-icon" type="button" title="Reiniciar datos de la demo" aria-label="Reiniciar datos de la demo">
+              <svg class="icon"><use href="#i-rotate"></use></svg>
+            </button>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Drawer -->
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+    <aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true" hidden>
+      <div id="drawer-content" class="drawer-inner"></div>
+    </aside>
+
+    <!-- Diálogos -->
+    <div id="success-modal" class="modal-backdrop" hidden>
+      <div class="modal-card modal-small" role="dialog" aria-modal="true" aria-labelledby="success-title">
+        <div class="modal-body success-body" id="success-body"></div>
+        <footer class="modal-foot" id="success-foot"></footer>
+      </div>
+    </div>
+
+    <div id="confirm-modal" class="modal-backdrop" hidden>
+      <div class="modal-card modal-small" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <header class="modal-head">
+          <div class="modal-title">
+            <span class="card-icon red" id="confirm-icon"><svg class="icon"><use href="#i-alert"></use></svg></span>
+            <div>
+              <h2 id="confirm-title">Confirmar</h2>
+              <p id="confirm-sub">—</p>
+            </div>
+          </div>
+          <button class="icon-button" type="button" data-close-modal="confirm-modal" aria-label="Cerrar" title="Cerrar">
+            <svg class="icon"><use href="#i-x"></use></svg>
+          </button>
+        </header>
+        <div class="modal-body" id="confirm-body"></div>
+        <footer class="modal-foot" id="confirm-foot"></footer>
+      </div>
+    </div>
+
+    <div id="reject-modal" class="modal-backdrop" hidden>
+      <div class="modal-card modal-small" role="dialog" aria-modal="true" aria-labelledby="reject-title">
+        <header class="modal-head">
+          <div class="modal-title">
+            <span class="card-icon red"><svg class="icon"><use href="#i-x"></use></svg></span>
+            <div>
+              <h2 id="reject-title">Rechazar solicitud</h2>
+              <p id="reject-sub">—</p>
+            </div>
+          </div>
+          <button class="icon-button" type="button" data-close-modal="reject-modal" aria-label="Cerrar" title="Cerrar">
+            <svg class="icon"><use href="#i-x"></use></svg>
+          </button>
+        </header>
+        <div class="modal-body">
+          <label class="field">
+            <span>Motivo del rechazo</span>
+            <textarea id="reject-reason" rows="3" maxlength="220" placeholder="Ej.: el vehículo está reservado para un traslado de dirección; probá con otro horario."></textarea>
+          </label>
+          <p class="field-hint">La persona ve este motivo en su reserva. Es obligatorio para poder rechazar.</p>
+          <div class="inline-alert" id="reject-error" role="alert" hidden></div>
+        </div>
+        <footer class="modal-foot">
+          <button class="secondary-button" type="button" data-close-modal="reject-modal">Volver</button>
+          <button class="danger-button" type="button" id="reject-confirm">Rechazar solicitud</button>
+        </footer>
+      </div>
+    </div>
+
+    <div id="odometer-modal" class="modal-backdrop" hidden>
+      <div class="modal-card modal-small" role="dialog" aria-modal="true" aria-labelledby="odo-title">
+        <header class="modal-head">
+          <div class="modal-title">
+            <span class="card-icon indigo" id="odo-icon"><svg class="icon"><use href="#i-gauge"></use></svg></span>
+            <div>
+              <h2 id="odo-title">Registrar retiro</h2>
+              <p id="odo-sub">—</p>
+            </div>
+          </div>
+          <button class="icon-button" type="button" data-close-modal="odometer-modal" aria-label="Cerrar" title="Cerrar">
+            <svg class="icon"><use href="#i-x"></use></svg>
+          </button>
+        </header>
+        <div class="modal-body" id="odo-body"></div>
+        <footer class="modal-foot">
+          <button class="secondary-button" type="button" data-close-modal="odometer-modal">Volver</button>
+          <button class="primary-button" type="button" id="odo-confirm">Confirmar</button>
+        </footer>
+      </div>
+    </div>
+
+    <div id="help-modal" class="modal-backdrop" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="help-title">
+        <header class="modal-head">
+          <div class="modal-title">
+            <span class="card-icon indigo"><svg class="icon"><use href="#i-help"></use></svg></span>
+            <div>
+              <h2 id="help-title">Ayuda rápida</h2>
+              <p>Cochera · reserva de vehículos de la empresa · demo estática</p>
+            </div>
+          </div>
+          <button class="icon-button" type="button" data-close-modal="help-modal" aria-label="Cerrar ayuda" title="Cerrar">
+            <svg class="icon"><use href="#i-x"></use></svg>
+          </button>
+        </header>
+        <div class="modal-body">
+          <div class="help-grid">
+            <section>
+              <h3>Vistas</h3>
+              <ul>
+                <li><strong>Resumen:</strong> cómo está la flota ahora, las reservas de hoy y la ocupación por franja.</li>
+                <li><strong>Reservar:</strong> vehículo, día y horario con disponibilidad en vivo y pronóstico de aprobación.</li>
+                <li><strong>Agenda:</strong> línea de tiempo de los 10 vehículos de 07:00 a 21:00, con la hora demo marcada.</li>
+                <li><strong>Vehículos:</strong> ficha de cada vehículo, estado, kilometraje y próximas reservas.</li>
+                <li><strong>Reservas / Mis reservas:</strong> próximas, en uso e historial, con exportación a CSV.</li>
+                <li><strong>Aprobaciones:</strong> solo para Administración de flota; aprobar o rechazar solicitudes.</li>
+              </ul>
+            </section>
+            <section>
+              <h3>Cuándo se pide aprobación</h3>
+              <ul>
+                <li>La reserva se <strong>confirma al instante</strong> si el vehículo es estándar (no es pick-up, utilitario ni van), dura <strong>4 horas o menos</strong> y cae entre las <strong>08:00 y las 19:00</strong>.</li>
+                <li>Si falla alguna de las tres condiciones, queda <strong>pendiente</strong> hasta que Administración de flota la apruebe o la rechace.</li>
+                <li>Una reserva pendiente ya ocupa el vehículo y tu agenda: nadie más puede pedir ese horario.</li>
+                <li>Al retirar y al devolver el vehículo se registra el <strong>kilometraje</strong>. Podés cancelar una reserva mientras no esté en uso.</li>
+              </ul>
+            </section>
+            <section>
+              <h3>Usuarios y hora de la demo</h3>
+              <ul>
+                <li>Arriba a la derecha podés <strong>cambiar de usuario</strong>. Mariana Ocampo (Administración de flota) ve todas las reservas y las aprobaciones; el resto ve solo las propias.</li>
+                <li>La demo usa una <strong>hora simulada fija</strong> (09:40 de hoy) para mostrar siempre el mismo escenario: una reserva en uso, una lista para retirar, una no retirada y varias pendientes.</li>
+                <li>Los cambios que hagas (reservar, aprobar, retirar, devolver, cancelar) se guardan en este navegador y se mantienen al recargar.</li>
+              </ul>
+            </section>
+            <section>
+              <h3>Datos y privacidad</h3>
+              <p>Esta demo funciona enteramente en tu navegador. La empresa <strong>Grupo Litoral</strong>, las personas, los vehículos, las patentes, los kilometrajes y las reservas son ficticios. No se envía información a ningún servidor ni se descargan recursos externos.</p>
+              <div class="help-reset">
+                <button class="secondary-button compact" type="button" data-action="reset-demo">
+                  <svg class="icon"><use href="#i-rotate"></use></svg>
+                  <span>Reiniciar datos de la demo</span>
+                </button>
+                <small>Vuelve a las reservas de ejemplo, a la hora demo y al usuario inicial. El tema claro u oscuro se conserva.</small>
+              </div>
+            </section>
+          </div>
+        </div>
+        <footer class="modal-foot">
+          <button class="primary-button compact" type="button" data-close-modal="help-modal">Listo</button>
+        </footer>
+      </div>
+    </div>
+
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  </body>
+</html>

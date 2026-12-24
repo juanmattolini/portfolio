@@ -196,6 +196,8 @@
   }
   .decisions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px; }
   .decisions p { margin: 0; color: var(--muted); max-width: 60ch; }
+  .refs h3 a { text-decoration-color: var(--mark); text-underline-offset: 4px; text-decoration-thickness: 2px; }
+  .refs h3 a:hover { text-decoration-color: var(--ink); }
   .tree-wrap { background: var(--deep); color: var(--code); border: 1px solid var(--line); border-radius: 16px; overflow-x: auto; }
   .tree { margin: 0; padding: clamp(18px, 3vw, 28px); font-size: 0.875rem; line-height: 1.6; }
   .case-foot { color: var(--muted); margin: 16px 0 0; }

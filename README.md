@@ -3,8 +3,9 @@
 Página estática (sin build) publicada con GitHub Pages: desarrollo de apps y soluciones a medida.
 
 - `index.html`: portada general (proyectos, servicios, cómo trabajo, contacto).
-- `app-casa.html`, `alterna.html`, `rutanexo.html`, `turnos.html`, `asistente-ia.html`, `stock.html`, `bot-whatsapp.html` y `pulsoflota.html`: detalle de cada proyecto.
-- `demos/turnos/`, `demos/asistente/`, `demos/stock/`, `demos/whatsapp/`, `demos/rutanexo/` y `demos/pulsoflota/`: demos que se pueden probar en el navegador, sin servidor.
+- `app-casa.html`, `alterna.html`, `rutanexo.html`, `turnos.html`, `asistente-ia.html`, `stock.html`, `bot-whatsapp.html`, `pulsoflota.html` y `cochera.html`: detalle de cada proyecto.
+- `demos/cochera/`: reserva de vehículos de la empresa con datos ficticios de Grupo Litoral. Es multiarchivo (`index.html`, `styles.css` y `app.js`), sin dependencias ni pedidos de red: todo el estado (reservas, aprobaciones, retiros, devoluciones y tema) vive en `localStorage`.
+- `demos/turnos/`, `demos/asistente/`, `demos/stock/`, `demos/whatsapp/`, `demos/rutanexo/`, `demos/pulsoflota/` y `demos/cochera/`: demos que se pueden probar en el navegador, sin servidor.
 - `demos/rutanexo/`: simulación de captura móvil y panel administrativo con datos ficticios; no conecta a la app productiva ni almacena documentos.
 - `demos/pulsoflota/`: panel de monitoreo de flota con datos ficticios; intercepta las consultas en el navegador y las responde con una flota simulada, sin credenciales ni conexión con la app real. Es multiarchivo (`index.html`, `styles.css`, `app.js`, `demo.js`, `flota-schema.json` y Leaflet en `vendor/`).
 - `styles.css`: estilos compartidos.
